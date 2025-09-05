@@ -229,7 +229,6 @@ let isAnimating = false;
 const themes = ['default', 'theme-lavender', 'theme-peach', 'theme-sky'];
 let currentThemeIndex = 0;
 
-
 // Initialize
 function init() {
   setupThemeChanger();
@@ -272,9 +271,11 @@ function createCard(day, index) {
   card.innerHTML = `
     <div class="card-content">
       <div class="image-gallery">
+        <button class="gallery-nav prev" aria-label="Previous photo">‹</button>
         <div class="gallery-scroll" id="gallery-${index}">
           ${day.images.map(img => `<img src="${img}" alt="${day.title}" class="gallery-image" loading="lazy" onerror="this.src='${fallbackImage}'">`).join('')}
         </div>
+        <button class="gallery-nav next" aria-label="Next photo">›</button>
         <div class="image-indicators">
           ${day.images.map((_, i) => `<div class="indicator ${i === 0 ? 'active' : ''}" data-index="${i}"></div>`).join('')}
         </div>
@@ -294,12 +295,43 @@ function createCard(day, index) {
         <div class="map-container" id="map-container-${index}"><div id="map-${index}" style="width: 100%; height: 100%;"></div></div>
       </div>
     </div>`;
-  
+
   const gallery = card.querySelector(`#gallery-${index}`);
+
+  // Desktop: vertical wheel scrolls the horizontal gallery
   if (gallery) {
+    gallery.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        gallery.scrollLeft += e.deltaY;
+      }
+    }, { passive: false });
+
+    // Update dot indicators on scroll
     gallery.addEventListener('scroll', () => updateGalleryIndicators(gallery, card), { passive: true });
+
+    // Click an indicator to jump
+    const indicators = card.querySelectorAll('.indicator');
+    indicators.forEach((dot, i) => {
+      dot.addEventListener('click', () => {
+        gallery.scrollTo({ left: i * gallery.offsetWidth, behavior: 'smooth' });
+      });
+    });
+
+    // Arrow buttons
+    const prev = card.querySelector('.gallery-nav.prev');
+    const next = card.querySelector('.gallery-nav.next');
+    const jump = (dir) => {
+      const w = gallery.offsetWidth;
+      const target = dir === 1
+        ? Math.min(gallery.scrollLeft + w, (day.images.length - 1) * w)
+        : Math.max(gallery.scrollLeft - w, 0);
+      gallery.scrollTo({ left: target, behavior: 'smooth' });
+    };
+    prev.addEventListener('click', () => jump(-1));
+    next.addEventListener('click', () => jump(1));
   }
-  
+
   return card;
 }
 
@@ -350,7 +382,7 @@ function updateGalleryIndicators(gallery, card) {
   indicators.forEach((ind, i) => ind.classList.toggle('active', i === activeIndex));
 }
 
-// Setup swipe gestures
+// Setup swipe gestures for card stack
 function setupSwipeGestures(card) {
   let startX = 0, currentX = 0, isDragging = false, isScrolling = false;
   let startY = 0;
@@ -390,11 +422,9 @@ function setupSwipeGestures(card) {
     card.removeEventListener('touchmove', onDragMove);
     card.removeEventListener('touchend', onDragEnd);
 
-
     if (Math.abs(diff) > swipeThreshold) {
-      // MODIFIED: Corrected swipe direction
-      // Swipe left (negative diff) goes to NEXT, Swipe right (positive diff) goes to PREV
-      swipeCard(diff < 0 ? 'next' : 'prev');
+      // FIXED: swipe RIGHT (positive) -> NEXT, swipe LEFT (negative) -> PREV
+      swipeCard(diff > 0 ? 'next' : 'prev');
     } else {
       card.style.transform = '';
     }
@@ -431,34 +461,30 @@ function swipeCard(direction) {
       return;
   }
   
-  card.classList.add(direction === 'next' ? 'swiped-left' : 'swiped-right');
+  card.classList.add(direction === 'next' ? 'swiped-right' : 'swiped-left');
   
   setTimeout(() => {
     if (direction === 'next') nextCard();
     else prevCard();
-    
-    // MODIFIED: Set isAnimating to false after animation completes
     isAnimating = false;
-  }, 300); // This duration must match the CSS transition
+  }, 300); // match CSS transition
 }
 
-// Go to next card
+// Go to next/prev card
 function nextCard() {
   if (currentIndex < DATA.days.length - 1) {
     currentIndex++;
     renderCards();
   } else {
-    renderCards(); // Snap back if at the end
+    renderCards();
   }
 }
-
-// Go to previous card
 function prevCard() {
   if (currentIndex > 0) {
     currentIndex--;
     renderCards();
   } else {
-    renderCards(); // Snap back if at the beginning
+    renderCards();
   }
 }
 
@@ -469,8 +495,7 @@ function jumpToDay(index) {
   renderCards();
 }
 
-
-// Functions to control the Day Selector dropdown
+// Day selector
 function setupDaySelector() {
   const toggle = document.getElementById('daySelectToggle');
   const dropdown = document.getElementById('daySelectDropdown');
@@ -486,8 +511,9 @@ function setupDaySelector() {
 
   // Toggle dropdown visibility
   toggle.addEventListener('click', (e) => {
-    e.stopPropagation(); // Prevent document click from firing immediately
+    e.stopPropagation();
     dropdown.classList.toggle('is-open');
+    toggle.setAttribute('aria-expanded', dropdown.classList.contains('is-open'));
   });
 
   // Handle clicks on dropdown items
@@ -496,6 +522,7 @@ function setupDaySelector() {
       const index = parseInt(e.target.dataset.index, 10);
       jumpToDay(index);
       dropdown.classList.remove('is-open');
+      toggle.setAttribute('aria-expanded', 'false');
     }
   });
 
@@ -503,6 +530,7 @@ function setupDaySelector() {
   document.addEventListener('click', (e) => {
     if (!toggle.contains(e.target) && !dropdown.contains(e.target)) {
       dropdown.classList.remove('is-open');
+      toggle.setAttribute('aria-expanded', 'false');
     }
   });
 }
@@ -511,14 +539,20 @@ function updateDaySelector() {
   const toggle = document.getElementById('daySelectToggle');
   const items = document.querySelectorAll('.day-select-item');
   
-  toggle.textContent = `Current: ${DATA.days[currentIndex].title} - ${DATA.days[currentIndex].subtitle}`;
-  
+  toggle.innerHTML = `
+    <span class="toggle-text">Current: ${DATA.days[currentIndex].title} - ${DATA.days[currentIndex].subtitle}</span>
+    <span class="chevron" aria-hidden="true"></span>
+  `;
+  // preserve aria-expanded state
+  const expanded = document.getElementById('daySelectDropdown').classList.contains('is-open');
+  toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+
   items.forEach((item, index) => {
     item.classList.toggle('active', index === currentIndex);
   });
 }
 
-// Function to handle theme changing
+// Theme changing
 function setupThemeChanger() {
   const colorChanger = document.getElementById('colorChanger');
 
@@ -538,10 +572,10 @@ function setupThemeChanger() {
   });
 }
 
-// Setup global event listeners
+// Global listeners
 function setupEventListeners() {
   document.addEventListener('keydown', (e) => {
-    // MODIFIED: Corrected swipe direction for keys
+    // Arrow keys match swipe direction: Right → next, Left → prev
     if (e.key === 'ArrowLeft') swipeCard('prev');
     if (e.key === 'ArrowRight') swipeCard('next');
   });
@@ -555,4 +589,3 @@ function setupEventListeners() {
 
 // Initialize on DOM load
 window.addEventListener('DOMContentLoaded', init);
-

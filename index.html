@@ -20,45 +20,40 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- This is the main container that will now fill the screen -->
   <div class="app-container">
     <!-- Header -->
     <header class="header">
       <div class="header-content">
         <div class="brand">North Island Figure 8 Trip</div>
-        <!-- Day Counter has been removed -->
       </div>
     </header>
 
-    <!-- The color changer button is now positioned independently -->
+    <!-- Theme (colour) changer -->
     <div class="color-changer-wrapper" id="colorChangerWrapper">
-      <button id="colorChanger" class="color-changer" title="Change Theme">
-        <!-- MODIFIED: Corrected image path -->
-        <img src="leaves.png" alt="Change Colour Theme">
+      <button id="colorChanger" class="color-changer fab-color" aria-label="Change theme">
+        <img src="images/leaves.png" alt="">
       </button>
-      <span class="color-changer-label">Colour Change</span>
     </div>
 
-    <!-- Main Content Area for Cards -->
+    <!-- Main Content Area -->
     <main class="content-area">
-      <div class="card-stack" id="cardStack">
-        <!-- Cards injected by JS -->
-      </div>
-       <div class="swipe-hint">Swipe for next day →</div>
+      <div class="card-stack" id="cardStack"></div>
+
+      <!-- Swipe hint -->
+      <div class="swipe-hint" role="note">Swipe for next day →</div>
     </main>
     
-    <!-- MODIFIED: Day Selector is now at the bottom of the viewport -->
+    <!-- Day selector pinned to bottom -->
     <div class="day-selector-container">
-      <button id="daySelectToggle" class="day-select-toggle">Select Day</button>
-      <ul id="daySelectDropdown" class="day-select-dropdown">
-        <!-- Options will be populated by JavaScript -->
-      </ul>
+      <button id="daySelectToggle" class="day-select-toggle" aria-expanded="false">
+        <span class="toggle-text">Select Day</span>
+        <span class="chevron" aria-hidden="true"></span>
+      </button>
+      <ul id="daySelectDropdown" class="day-select-dropdown"></ul>
     </div>
-
   </div>
 
   <!-- JavaScript -->
   <script src="app.js"></script>
 </body>
 </html>
-
