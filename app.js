@@ -1,4 +1,4 @@
-const { useState, useEffect, useRef, useCallback } = React;
+const { useState, useEffect, useRef } = React;
 
 // Trip Data with your actual images
 const TRIP_DATA = {
@@ -233,7 +233,7 @@ function App() {
 
   const handleCardRemove = (direction) => {
     setRemovedCards([...removedCards, currentDay]);
-    
+
     // Move to next day after animation
     setTimeout(() => {
       if (currentDay < TRIP_DATA.days.length - 1) {
@@ -306,12 +306,15 @@ function TinderCard({ day, dayIndex, onRemove, isTop, position }) {
     const hammer = new Hammer(cardRef.current);
     hammer.get('pan').set({ direction: Hammer.DIRECTION_ALL });
     
-    hammer.on('panstart', () => {
+    hammer.on('panstart', (e) => {
+      // block card pan if starting from the image carousel area
+      if (e.target.closest('.image-carousel')) return;
       setIsDragging(true);
       document.body.classList.add('no-select');
     });
 
     hammer.on('panmove', (e) => {
+      if (!isDragging) return;
       setDragDelta({ x: e.deltaX, y: e.deltaY });
       
       // Show swipe indicators
@@ -325,6 +328,7 @@ function TinderCard({ day, dayIndex, onRemove, isTop, position }) {
     });
 
     hammer.on('panend', (e) => {
+      if (!isDragging) return;
       setIsDragging(false);
       document.body.classList.remove('no-select');
       
@@ -347,7 +351,62 @@ function TinderCard({ day, dayIndex, onRemove, isTop, position }) {
     return () => {
       hammer.destroy();
     };
-  }, [isTop, onRemove]);
+  }, [isTop, onRemove, isDragging]);
+
+  // Mouse dragging support (desktop)
+  useEffect(() => {
+    if (!isTop || !cardRef.current) return;
+    const el = cardRef.current;
+    let startX = 0;
+    let startY = 0;
+    let mouseDown = false;
+
+    const onMouseDown = (e) => {
+      // don't start card drag if interacting with carousel images
+      if (e.target.closest('.image-carousel')) return;
+      mouseDown = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      setIsDragging(true);
+      document.body.classList.add('no-select');
+    };
+
+    const onMouseMove = (e) => {
+      if (!mouseDown) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      setDragDelta({ x: dx, y: dy });
+      if (dx > 50) setSwipeDirection('right');
+      else if (dx < -50) setSwipeDirection('left');
+      else setSwipeDirection(null);
+    };
+
+    const onMouseUp = (e) => {
+      if (!mouseDown) return;
+      mouseDown = false;
+      setIsDragging(false);
+      document.body.classList.remove('no-select');
+      const threshold = window.innerWidth * 0.25;
+      if (Math.abs(dragDelta.x) > threshold) {
+        setIsRemoving(true);
+        const direction = dragDelta.x > 0 ? 'right' : 'left';
+        onRemove(direction);
+      } else {
+        setDragDelta({ x: 0, y: 0 });
+        setSwipeDirection(null);
+      }
+    };
+
+    el.addEventListener('mousedown', onMouseDown);
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', onMouseUp);
+
+    return () => {
+      el.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+    };
+  }, [isTop, dragDelta, onRemove]);
 
   const cardStyle = isTop && !isRemoving ? {
     transform: `translateX(${dragDelta.x}px) translateY(${dragDelta.y}px) rotate(${dragDelta.x * 0.05}deg)`,
@@ -382,7 +441,6 @@ function TinderCard({ day, dayIndex, onRemove, isTop, position }) {
 // Card Content Component
 function CardContent({ day }) {
   const [currentImage, setCurrentImage] = useState(0);
-  const [mapActive, setMapActive] = useState(false);
   const carouselRef = useRef(null);
   const mapRef = useRef(null);
   const mapInstanceRef = useRef(null);
@@ -404,6 +462,7 @@ function CardContent({ day }) {
       touchStartY.current = e.touches[0].clientY;
       isDragging = true;
       carousel.classList.remove('smooth');
+      e.stopPropagation();
     };
 
     const handleTouchMove = (e) => {
@@ -443,45 +502,57 @@ function CardContent({ day }) {
       }
     };
 
-    // Mouse events for desktop
+    // Mouse events for desktop carousel
+    let mouseDown = false;
+    let mouseStartX = 0;
+    let mouseCurrentX = 0;
+
     const handleMouseDown = (e) => {
-      startX = e.clientX;
+      // Only intended for desktop when clicking the carousel
+      mouseDown = true;
+      mouseStartX = e.clientX;
       touchStartX.current = e.clientX;
       touchStartY.current = e.clientY;
-      isDragging = true;
       carousel.classList.remove('smooth');
       e.preventDefault();
+      e.stopPropagation();
     };
 
     const handleMouseMove = (e) => {
-      if (!isDragging) return;
+      if (!mouseDown) return;
       e.preventDefault();
-      currentX = e.clientX;
-      const diff = currentX - startX;
+      mouseCurrentX = e.clientX;
+      const diff = mouseCurrentX - mouseStartX;
       carousel.style.transform = `translateX(calc(-${currentImage * 100}% + ${diff}px))`;
     };
 
-    const handleMouseUp = () => {
-      if (!isDragging) return;
-      handleTouchEnd();
+    const handleMouseUp = (e) => {
+      if (!mouseDown) return;
+      mouseDown = false;
+      carousel.classList.add('smooth');
+      const diff = mouseCurrentX - mouseStartX;
+      const threshold = carousel.offsetWidth * 0.2;
+      if (Math.abs(diff) > threshold) {
+        if (diff > 0 && currentImage > 0) setCurrentImage(currentImage - 1);
+        else if (diff < 0 && currentImage < day.images.length - 1) setCurrentImage(currentImage + 1);
+      }
+      carousel.style.transform = `translateX(-${currentImage * 100}%)`;
     };
 
     carousel.addEventListener('touchstart', handleTouchStart, { passive: false });
     carousel.addEventListener('touchmove', handleTouchMove, { passive: false });
     carousel.addEventListener('touchend', handleTouchEnd);
     carousel.addEventListener('mousedown', handleMouseDown);
-    carousel.addEventListener('mousemove', handleMouseMove);
-    carousel.addEventListener('mouseup', handleMouseUp);
-    carousel.addEventListener('mouseleave', handleMouseUp);
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mouseup', handleMouseUp);
 
     return () => {
       carousel.removeEventListener('touchstart', handleTouchStart);
       carousel.removeEventListener('touchmove', handleTouchMove);
       carousel.removeEventListener('touchend', handleTouchEnd);
       carousel.removeEventListener('mousedown', handleMouseDown);
-      carousel.removeEventListener('mousemove', handleMouseMove);
-      carousel.removeEventListener('mouseup', handleMouseUp);
-      carousel.removeEventListener('mouseleave', handleMouseUp);
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseup', handleMouseUp);
     };
   }, [currentImage, day.images.length]);
 
@@ -492,9 +563,9 @@ function CardContent({ day }) {
     }
   }, [currentImage]);
 
-  // Initialize map when activated
+  // Initialize map when component mounts (always active)
   useEffect(() => {
-    if (!mapActive || !mapRef.current || mapInstanceRef.current) return;
+    if (!mapRef.current || mapInstanceRef.current) return;
 
     const map = L.map(mapRef.current, {
       zoomControl: true,
@@ -555,7 +626,7 @@ function CardContent({ day }) {
         mapInstanceRef.current = null;
       }
     };
-  }, [mapActive, day]);
+  }, [day]);
 
   return (
     <div className="card-content">
@@ -600,7 +671,8 @@ function CardContent({ day }) {
                 <path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/>
                 <path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7a1 1 0 00-1 1v6.05A2.5 2.5 0 0115.95 16H17a1 1 0 001-1v-5a1 1 0 00-.293-.707l-2-2A1 1 0 0015 7h-1z"/>
               </svg>
-              {day.drive}
+
+            {day.drive}
             </div>
           )}
           <div className="info-badge">
@@ -624,16 +696,10 @@ function CardContent({ day }) {
           ))}
         </div>
 
-        <div className="map-section" onClick={() => setMapActive(!mapActive)}>
-          {!mapActive ? (
-            <div className="map-placeholder">
-              📍 Tap to view interactive map
-            </div>
-          ) : (
-            <div className="map-container map-active">
-              <div ref={mapRef} style={{ width: '100%', height: '100%' }}></div>
-            </div>
-          )}
+        <div className="map-section">
+          <div className="map-container map-active">
+            <div ref={mapRef} style={{ width: '100%', height: '100%' }}></div>
+          </div>
         </div>
       </div>
     </div>
