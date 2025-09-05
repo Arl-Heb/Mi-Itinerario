@@ -232,7 +232,6 @@ function renderCards() {
   }, 100);
   
   updateHeader();
-  updateNavButtons();
 }
 
 // Create card element
@@ -479,12 +478,6 @@ function swipeCard() {
   const card = stack.children[0];
   if (!card) return;
   
-  // Add to visited
-  if (!visitedDays.includes(currentIndex)) {
-    visitedDays.push(currentIndex);
-    renderMiniCards();
-  }
-  
   card.classList.add('swiped');
   
   setTimeout(() => {
@@ -497,6 +490,26 @@ function nextCard() {
   currentIndex++;
   if (currentIndex >= DATA.days.length) {
     currentIndex = 0; // Loop back to start
+  }
+  renderCards();
+  renderMiniCards();
+}
+
+// Go to previous card
+function prevCard() {
+  if (currentIndex > 0) {
+    currentIndex--;
+    renderCards();
+    renderMiniCards();
+  }
+}
+
+// Jump to specific day
+function jumpToDay(index) {
+  currentIndex = index;
+  renderCards();
+  renderMiniCards();
+} // Loop back to start
     visitedDays = []; // Clear history when restarting
     renderMiniCards();
   }
