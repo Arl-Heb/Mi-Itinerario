@@ -24,9 +24,15 @@
     <header class="header">
       <div class="header-content">
         <div class="brand">NZ Figure 8</div>
-        <div class="day-counter">
-          <span id="currentDay">Day 1</span>
-          <span style="opacity: 0.6">of 9</span>
+        <div class="header-controls">
+          <div class="day-counter">
+            <span id="currentDay">Day 1</span>
+            <span style="opacity: 0.6">of 9</span>
+          </div>
+          <!-- New Day Selector Dropdown -->
+          <div class="day-selector-container">
+            <select id="daySelector" class="day-selector"></select>
+          </div>
         </div>
       </div>
     </header>
@@ -39,12 +45,7 @@
        <div class="swipe-hint">Swipe for next day →</div>
     </main>
 
-    <!-- Day navigation is now a proper footer nav -->
-    <nav class="bottom-nav">
-      <div class="mini-cards" id="miniCards">
-        <!-- Mini cards injected by JS -->
-      </div>
-    </nav>
+    <!-- The bottom nav has been removed -->
   </div>
 
   <!-- JavaScript -->

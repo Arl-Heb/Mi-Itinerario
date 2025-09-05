@@ -223,15 +223,16 @@ const DATA = {
 // State
 let currentIndex = 0;
 let maps = {};
+let isAnimating = false; // Prevents swipe bugs
 
 // Initialize
 function init() {
+  setupDaySelector();
   renderCards();
-  renderMiniCards();
   setupEventListeners();
 }
 
-// Render cards (your original function)
+// Render cards
 function renderCards() {
   const stack = document.getElementById('cardStack');
   stack.innerHTML = '';
@@ -246,15 +247,16 @@ function renderCards() {
   const topCard = stack.querySelector('.card');
   if (topCard) {
     setupSwipeGestures(topCard);
+    // Use a small delay to ensure the DOM is ready for the map
     setTimeout(() => {
       initializeMap(topCard, DATA.days[currentIndex]);
-    }, 100);
+    }, 50);
   }
   
   updateHeader();
 }
 
-// Create card element (your original function, with minor tweaks for listeners)
+// Create card element
 function createCard(day, index) {
   const card = document.createElement('div');
   card.className = 'card';
@@ -296,11 +298,24 @@ function createCard(day, index) {
   return card;
 }
 
-// Initialize map (your original function)
+// FIX: Initialize map robustly
 function initializeMap(card, day) {
   const index = card.dataset.index;
   const mapId = `map-${index}`;
-  if (!document.getElementById(mapId) || maps[mapId]) return;
+  const mapContainer = document.getElementById(mapId);
+
+  // Abort if the container doesn't exist in the DOM
+  if (!mapContainer) return;
+
+  // Clean up previous map instance if it exists to prevent errors
+  if (maps[mapId]) {
+    maps[mapId].remove();
+    maps[mapId] = null;
+  }
+  // Also check if Leaflet has already attached itself to this DOM element
+  if (mapContainer._leaflet_id) {
+    return;
+  }
 
   try {
     const map = L.map(mapId, { zoomControl: false, attributionControl: true });
@@ -320,25 +335,24 @@ function initializeMap(card, day) {
     if (bounds.length > 1) map.fitBounds(bounds, { padding: [30, 30] });
     else map.setView(day.coords, 10);
     
-    maps[mapId] = map;
+    maps[mapId] = map; // Cache the new map instance
   } catch (error) {
     console.error(`Error initializing map:`, error);
   }
 }
 
-// Update gallery indicators (your original function)
+// Update gallery indicators
 function updateGalleryIndicators(gallery, card) {
   const activeIndex = Math.round(gallery.scrollLeft / gallery.offsetWidth);
   const indicators = card.querySelectorAll('.indicator');
   indicators.forEach((ind, i) => ind.classList.toggle('active', i === activeIndex));
 }
 
-// MODIFIED: Swipe gesture logic with bi-directional support and better scrolling
+// Setup swipe gestures
 function setupSwipeGestures(card) {
   let startX = 0, currentX = 0, isDragging = false, isScrolling = false;
   let startY = 0;
-  const swipeThreshold = card.offsetWidth * 0.25; // A bit more sensitive
-  const contentEl = card.querySelector('.card-content');
+  const swipeThreshold = card.offsetWidth * 0.25;
 
   function onDragStart(e) {
       if (e.target.closest('.gallery-scroll, .map-container')) return;
@@ -355,28 +369,20 @@ function setupSwipeGestures(card) {
       const touch = e.touches ? e.touches[0] : e;
       currentX = touch.pageX;
       const currentY = touch.pageY;
-
       const diffX = currentX - startX;
       const diffY = currentY - startY;
 
-      // If we haven't decided if it's a scroll or swipe yet
       if (!isScrolling && Math.abs(diffX) < 10 && Math.abs(diffY) > 10) {
           isScrolling = true;
       }
-
-      if (isScrolling) {
-          // It's a vertical scroll, so don't do anything swipe-related
-          return;
-      }
+      if (isScrolling) return;
       
-      // If it's a horizontal movement, prevent default to stop scrolling
       e.preventDefault();
-      
       const rotation = diffX * 0.05;
       card.style.transform = `translateX(${diffX}px) rotate(${rotation}deg)`;
   }
 
-  function onDragEnd(e) {
+  function onDragEnd() {
       if (!isDragging || isScrolling) {
           isDragging = false;
           isScrolling = false;
@@ -387,7 +393,7 @@ function setupSwipeGestures(card) {
       const diff = currentX - startX;
 
       if (Math.abs(diff) > swipeThreshold) {
-          swipeCard(diff < 0 ? 'right' : 'left'); // Note: right swipe is next, left swipe is prev
+          swipeCard(diff < 0 ? 'next' : 'prev');
       } else {
           card.style.transform = '';
       }
@@ -396,92 +402,87 @@ function setupSwipeGestures(card) {
   card.addEventListener('mousedown', onDragStart);
   document.addEventListener('mousemove', onDragMove);
   document.addEventListener('mouseup', onDragEnd);
-  
   card.addEventListener('touchstart', onDragStart, { passive: true });
   card.addEventListener('touchmove', onDragMove, { passive: false });
   card.addEventListener('touchend', onDragEnd);
 }
 
-// MODIFIED: Swipe card animation accepts a direction
+// Animate card swipe
 function swipeCard(direction) {
+  if (isAnimating) return; // FIX: Prevent swipe bug
+  isAnimating = true;
+
   const card = document.querySelector('#cardStack .card:first-child');
-  if (!card) return;
+  if (!card) {
+      isAnimating = false;
+      return;
+  }
   
-  // A right swipe moves to the NEXT card (swipes off to the left)
-  // A left swipe moves to the PREVIOUS card (swipes off to the right)
-  card.classList.add(direction === 'right' ? 'swiped-left' : 'swiped-right');
+  card.classList.add(direction === 'next' ? 'swiped-left' : 'swiped-right');
   
   setTimeout(() => {
-    if (direction === 'right') {
-      nextCard();
-    } else {
-      prevCard();
-    }
+    if (direction === 'next') nextCard();
+    else prevCard();
+    isAnimating = false;
   }, 300);
 }
 
-// MODIFIED: Next card does not wrap around
+// Go to next card
 function nextCard() {
   if (currentIndex < DATA.days.length - 1) {
     currentIndex++;
     renderCards();
-    renderMiniCards();
+    updateDaySelector();
   } else {
-    // If on the last card, just re-render to snap it back
-    renderCards();
+    renderCards(); // Snap back
   }
 }
 
-// MODIFIED: Prev card handles being at the start
+// Go to previous card
 function prevCard() {
   if (currentIndex > 0) {
     currentIndex--;
     renderCards();
-    renderMiniCards();
+    updateDaySelector();
   } else {
-    // If on the first card, just re-render to snap it back
-    renderCards();
+    renderCards(); // Snap back
   }
 }
 
-// Your original jumpToDay function
+// Jump to a specific day
 function jumpToDay(index) {
   if (index === currentIndex) return;
   currentIndex = index;
   renderCards();
-  renderMiniCards();
+  updateDaySelector();
 }
 
-// MODIFIED: Render mini cards to update active class and add one-time listener
-function renderMiniCards() {
-  const container = document.getElementById('miniCards');
-  container.innerHTML = DATA.days.map((_, index) => 
-    `<div class="mini-card ${index === currentIndex ? 'active' : ''}" data-index="${index}">D${index + 1}</div>`
-  ).join('');
-  
-  // Use event delegation on the container
-  container.onclick = (e) => {
-    if (e.target.matches('.mini-card')) {
-      jumpToDay(parseInt(e.target.dataset.index, 10));
-    }
-  };
-
-  const activeCard = container.querySelector('.mini-card.active');
-  if (activeCard) {
-      activeCard.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-  }
+// NEW: Setup the day selector dropdown
+function setupDaySelector() {
+    const selector = document.getElementById('daySelector');
+    selector.innerHTML = DATA.days.map((day, index) => 
+        `<option value="${index}">Day ${index + 1}: ${day.subtitle}</option>`
+    ).join('');
+    selector.value = currentIndex;
+    selector.onchange = (e) => jumpToDay(parseInt(e.target.value, 10));
 }
 
-// Your original updateHeader function
+// NEW: Update selector value when swiping
+function updateDaySelector() {
+    const selector = document.getElementById('daySelector');
+    selector.value = currentIndex;
+}
+
+// Update header text
 function updateHeader() {
   document.getElementById('currentDay').textContent = `Day ${currentIndex + 1}`;
 }
 
-// MODIFIED: Event listeners to handle both left/right keys correctly
+// Setup global event listeners
 function setupEventListeners() {
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft') swipeCard('left'); // Go to previous
-    if (e.key === 'ArrowRight') swipeCard('right'); // Go to next
+    if (e.key === 'ArrowLeft') swipeCard('prev');
+    if (e.key === 'ArrowRight') swipeCard('next');
   });
 
   window.addEventListener('resize', () => {
