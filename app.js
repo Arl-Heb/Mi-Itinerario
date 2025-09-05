@@ -6,7 +6,9 @@ const DATA = {
       subtitle: "Marton",
       accommodation: "Yellow Submarine (Airbnb)",
       drive: "",
+      distance: 0,
       coords: [-40.0696, 175.3807],
+      prevCoords: null,
       images: [
         "images/Day1.webp",
         "images/Day1-2.avif",
@@ -18,7 +20,8 @@ const DATA = {
       activities: [
         "Relax in Yellow Submarine pod",
         "Dinner in Marton",
-        "Evening bush walk"
+        "Evening bush walk",
+        "⛽ Daily fuel: ~$0 (no driving)"
       ]
     },
     {
@@ -26,7 +29,9 @@ const DATA = {
       subtitle: "New Plymouth",
       accommodation: "Fitzroy Beach Holiday Park",
       drive: "3h 30min from Marton",
+      distance: 280,
       coords: [-39.0558, 174.0645],
+      prevCoords: [-40.0696, 175.3807],
       images: [
         "images/day2camp.jpg",
         "images/day2dinner.webp",
@@ -41,7 +46,8 @@ const DATA = {
         "Coastal Walkway + Te Rewa Rewa Bridge",
         "Dawson Falls (Mt Taranaki)",
         "Pukekura Park walk",
-        "Fitzroy Beach sunset"
+        "Fitzroy Beach sunset",
+        "⛽ Daily fuel: ~$43 (280km)"
       ]
     },
     {
@@ -49,7 +55,9 @@ const DATA = {
       subtitle: "Raglan",
       accommodation: "Akatea Hill Hideaway",
       drive: "3h 45min from New Plymouth",
+      distance: 240,
       coords: [-37.8011, 174.8718],
+      prevCoords: [-39.0558, 174.0645],
       images: [
         "images/day3airbnb.avif",
         "images/day3bed.avif",
@@ -63,7 +71,8 @@ const DATA = {
       activities: [
         "Bridal Veil Falls walk",
         "Explore Raglan cafés & surf shops",
-        "Ngarunui Beach sunset"
+        "Ngarunui Beach sunset",
+        "⛽ Daily fuel: ~$37 (240km)"
       ]
     },
     {
@@ -71,7 +80,10 @@ const DATA = {
       subtitle: "Waitomo → Rotorua",
       accommodation: "Rotorua Thermal Holiday Park",
       drive: "4h total driving",
+      distance: 300,
       coords: [-38.1368, 176.2497],
+      prevCoords: [-37.8011, 174.8718],
+      waypoints: [[-38.2614, 175.1037]], // Waitomo
       images: [
         "images/day4camp.jpg",
         "images/day4eatstreet.jpg",
@@ -82,7 +94,8 @@ const DATA = {
         "Waitomo Glowworm Caves tour",
         "Dinner at Eat Street",
         "Rotorua lakefront stroll",
-        "Campground hot pools"
+        "Campground hot pools",
+        "⛽ Daily fuel: ~$46 (300km)"
       ]
     },
     {
@@ -90,7 +103,9 @@ const DATA = {
       subtitle: "Rotorua",
       accommodation: "Budget hotel (refresh & laundry)",
       drive: "",
+      distance: 50,
       coords: [-38.1368, 176.2497],
+      prevCoords: null,
       images: [
         "images/day5roturua.avif",
         "images/day5roturuawater.jpg",
@@ -104,7 +119,8 @@ const DATA = {
         "Wai-O-Tapu Thermal Wonderland",
         "Paradise Valley Springs Zoo",
         "Kuirau Park geothermal walk",
-        "Polynesian Spa Hot Pools"
+        "Polynesian Spa Hot Pools",
+        "⛽ Daily fuel: ~$8 (local driving)"
       ]
     },
     {
@@ -112,7 +128,10 @@ const DATA = {
       subtitle: "Taupō → Napier",
       accommodation: "With friend in Napier/Hastings",
       drive: "3h 30min total",
+      distance: 280,
       coords: [-39.4928, 176.9120],
+      prevCoords: [-38.1368, 176.2497],
+      waypoints: [[-38.6857, 176.0702]], // Taupo
       images: [
         "images/day6taupo.jpg",
         "images/day6walk.jpg",
@@ -125,7 +144,8 @@ const DATA = {
         "Tupapakurua Falls Track",
         "Spa Thermal Park hot stream",
         "Aratiatia Rapids",
-        "Evening in Napier/Hastings"
+        "Evening in Napier/Hastings",
+        "⛽ Daily fuel: ~$43 (280km)"
       ]
     },
     {
@@ -133,7 +153,10 @@ const DATA = {
       subtitle: "Hobbiton → Mt Maunganui",
       accommodation: "Beachside Holiday Park",
       drive: "5h total driving",
+      distance: 400,
       coords: [-37.6878, 176.1651],
+      prevCoords: [-39.4928, 176.9120],
+      waypoints: [[-37.8723, 175.6837]], // Hobbiton
       images: [
         "images/day7hobbiton.jpg",
         "images/day7lunch.jpg",
@@ -145,7 +168,8 @@ const DATA = {
         "Hobbiton Movie Set Tour",
         "Mount Maunganui beach swim",
         "Mount Hot Pools",
-        "Summit Hike (1h climb)"
+        "Summit Hike (1h climb)",
+        "⛽ Daily fuel: ~$62 (400km)"
       ]
     },
     {
@@ -153,7 +177,9 @@ const DATA = {
       subtitle: "Lake Rotoiti",
       accommodation: "Kotare Lakeside Studio",
       drive: "2h from Mt Maunganui",
+      distance: 160,
       coords: [-37.8376, 176.4171],
+      prevCoords: [-37.6878, 176.1651],
       images: [
         "images/day8airbnb.avif",
         "images/day8lake.jpg",
@@ -164,7 +190,8 @@ const DATA = {
       activities: [
         "Lake Rotoiti swim/kayak",
         "Sunset by the lake",
-        "Secluded lakeside retreat"
+        "Secluded lakeside retreat",
+        "⛽ Daily fuel: ~$25 (160km)"
       ]
     },
     {
@@ -172,7 +199,10 @@ const DATA = {
       subtitle: "Wellington Ferry",
       accommodation: "Ferry to South Island",
       drive: "5h to Wellington",
+      distance: 450,
       coords: [-41.2865, 174.7762],
+      prevCoords: [-37.8376, 176.4171],
+      waypoints: [[-40.4734, 175.2808]], // Levin
       images: [
         "images/day9leaving.jpg",
         "images/day9walk.jpg",
@@ -183,30 +213,23 @@ const DATA = {
         "Levin lunch stop",
         "Lake Horowhenua walk",
         "Wellington ferry check-in",
-        "Journey to South Island begins!"
+        "Journey to South Island begins!",
+        "⛽ Daily fuel: ~$69 (450km)",
+        "💰 Total trip fuel: ~$333"
       ]
     }
-  ],
-  fuel: "⛽ Rough fuel cost (whole trip): ~$180–220 NZD"
+  ]
 };
 
 // State
 let currentIndex = 0;
-let visitedDays = [];
 let maps = {};
 
 // Initialize
 function init() {
   renderCards();
-  renderDots();
+  renderMiniCards();
   setupEventListeners();
-  
-  // Show fuel cost on last day
-  if (currentIndex === DATA.days.length - 1) {
-    setTimeout(() => {
-      showFuelNote();
-    }, 500);
-  }
 }
 
 // Render cards
@@ -286,7 +309,7 @@ function createCard(day, index) {
         <div class="activities">
           <div class="activities-title">Activities</div>
           ${day.activities.map(activity => `
-            <div class="activity-item">
+            <div class="activity-item ${activity.includes('⛽') || activity.includes('💰') ? 'fuel-item' : ''}">
               <div class="activity-bullet"></div>
               <span>${activity}</span>
             </div>
@@ -296,12 +319,6 @@ function createCard(day, index) {
         <div class="map-container">
           <div id="map-${index}" style="width: 100%; height: 100%;"></div>
         </div>
-        
-        ${index === DATA.days.length - 1 ? `
-          <div class="info-pill" style="margin-top: 16px; justify-content: center; width: 100%;">
-            ${DATA.fuel}
-          </div>
-        ` : ''}
       </div>
     </div>
   `;
@@ -316,8 +333,8 @@ function createCard(day, index) {
     }
   }, 0);
   
-  // Setup swipe gestures for the top card
-  if (card === card.parentElement?.children[0]) {
+  // Setup swipe gestures for the top card only
+  if (i === 0) {
     setupSwipeGestures(card);
   }
   
@@ -333,6 +350,15 @@ function initializeMap(card, day) {
   if (!mapElement || maps[mapId]) return;
   
   try {
+    // Calculate bounds for the route
+    let bounds = [[day.coords[0], day.coords[1]]];
+    if (day.prevCoords) {
+      bounds.push([day.prevCoords[0], day.prevCoords[1]]);
+    }
+    if (day.waypoints) {
+      day.waypoints.forEach(wp => bounds.push(wp));
+    }
+    
     const map = L.map(mapId, {
       zoomControl: false,
       attributionControl: false,
@@ -340,15 +366,53 @@ function initializeMap(card, day) {
       scrollWheelZoom: false,
       doubleClickZoom: false,
       touchZoom: false
-    }).setView(day.coords, 10);
+    });
     
     // Light pastel map style
     L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
       maxZoom: 19
     }).addTo(map);
     
-    // Custom marker
-    const markerIcon = L.divIcon({
+    // Draw route line if there's a previous location
+    if (day.prevCoords) {
+      let routePoints = [day.prevCoords];
+      
+      // Add waypoints if they exist
+      if (day.waypoints) {
+        day.waypoints.forEach(wp => routePoints.push(wp));
+      }
+      
+      routePoints.push(day.coords);
+      
+      // Create a curved route line
+      L.polyline(routePoints, {
+        color: '#7fb99a',
+        weight: 3,
+        opacity: 0.7,
+        dashArray: '10, 10',
+        lineJoin: 'round'
+      }).addTo(map);
+      
+      // Add start marker (smaller, lighter)
+      const startIcon = L.divIcon({
+        className: 'start-marker',
+        html: `<div style="
+          background: #a8d4bf;
+          width: 16px;
+          height: 16px;
+          border-radius: 50%;
+          border: 2px solid white;
+          box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        "></div>`,
+        iconSize: [16, 16],
+        iconAnchor: [8, 8]
+      });
+      
+      L.marker(day.prevCoords, { icon: startIcon }).addTo(map);
+    }
+    
+    // Custom destination marker
+    const destIcon = L.divIcon({
       className: 'custom-marker',
       html: `<div style="
         background: #7fb99a;
@@ -375,7 +439,14 @@ function initializeMap(card, day) {
       iconAnchor: [12, 32]
     });
     
-    L.marker(day.coords, { icon: markerIcon }).addTo(map);
+    L.marker(day.coords, { icon: destIcon }).addTo(map);
+    
+    // Fit bounds to show the entire route
+    if (bounds.length > 1) {
+      map.fitBounds(bounds, { padding: [30, 30] });
+    } else {
+      map.setView(day.coords, 10);
+    }
     
     maps[mapId] = map;
   } catch (error) {
@@ -509,56 +580,20 @@ function jumpToDay(index) {
   currentIndex = index;
   renderCards();
   renderMiniCards();
-} // Loop back to start
-    visitedDays = []; // Clear history when restarting
-    renderMiniCards();
-  }
-  renderCards();
-  renderDots();
 }
 
-// Go to previous card
-function prevCard() {
-  if (currentIndex > 0) {
-    currentIndex--;
-    renderCards();
-    renderDots();
-  }
-}
-
-// Jump to specific day
-function jumpToDay(index) {
-  currentIndex = index;
-  renderCards();
-  renderDots();
-}
-
-// Render mini cards (visited history)
+// Render mini cards (day navigation)
 function renderMiniCards() {
   const container = document.getElementById('miniCards');
   container.innerHTML = '';
   
-  // Show last 5 visited days
-  const recent = visitedDays.slice(-5);
-  recent.forEach(index => {
+  // Show all days as navigation
+  DATA.days.forEach((_, index) => {
     const mini = document.createElement('div');
-    mini.className = 'mini-card';
-    mini.innerHTML = `Day ${index + 1}`;
+    mini.className = `mini-card ${index === currentIndex ? 'active' : ''}`;
+    mini.innerHTML = `D${index + 1}`;
     mini.onclick = () => jumpToDay(index);
     container.appendChild(mini);
-  });
-}
-
-// Render navigation dots
-function renderDots() {
-  const container = document.getElementById('navDots');
-  container.innerHTML = '';
-  
-  DATA.days.forEach((_, index) => {
-    const dot = document.createElement('div');
-    dot.className = `nav-dot ${index === currentIndex ? 'active' : ''}`;
-    dot.onclick = () => jumpToDay(index);
-    container.appendChild(dot);
   });
 }
 
@@ -567,54 +602,13 @@ function updateHeader() {
   document.getElementById('currentDay').textContent = `Day ${currentIndex + 1}`;
 }
 
-// Update nav buttons state
-function updateNavButtons() {
-  const prevBtn = document.getElementById('prevBtn');
-  const nextBtn = document.getElementById('nextBtn');
-  
-  if (prevBtn) {
-    prevBtn.disabled = currentIndex === 0;
-  }
-  
-  if (nextBtn) {
-    nextBtn.disabled = currentIndex === DATA.days.length - 1;
-  }
-}
-
 // Setup event listeners
 function setupEventListeners() {
-  const prevBtn = document.getElementById('prevBtn');
-  const nextBtn = document.getElementById('nextBtn');
-  
-  if (prevBtn) {
-    prevBtn.addEventListener('click', prevCard);
-  }
-  
-  if (nextBtn) {
-    nextBtn.addEventListener('click', () => {
-      if (currentIndex < DATA.days.length - 1) {
-        swipeCard();
-      }
-    });
-  }
-  
   // Keyboard navigation
   document.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft') prevCard();
     if (e.key === 'ArrowRight' && currentIndex < DATA.days.length - 1) swipeCard();
   });
-}
-
-// Show fuel cost note
-function showFuelNote() {
-  const lastCard = document.querySelector(`[data-index="${DATA.days.length - 1}"]`);
-  if (lastCard) {
-    const fuelPill = lastCard.querySelector('.info-pill:last-child');
-    if (fuelPill) {
-      fuelPill.style.background = '#e8f3ed';
-      fuelPill.style.border = '2px solid #7fb99a';
-    }
-  }
 }
 
 // Initialize on DOM load
