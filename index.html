@@ -8,7 +8,10 @@
   <title>North Island Figure 8 Trip</title>
 
   <!-- Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <!-- MODIFIED: Added 'Dancing Script' for the elegant title font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 
   <!-- Leaflet Maps -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -18,21 +21,15 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- This is the new main container that will be centered on desktop -->
+  <!-- This is the main container that will be centered on desktop -->
   <div class="app-container">
     <!-- Header -->
     <header class="header">
       <div class="header-content">
         <div class="brand">NZ Figure 8</div>
-        <div class="header-controls">
-          <div class="day-counter">
-            <span id="currentDay">Day 1</span>
-            <span style="opacity: 0.6">of 9</span>
-          </div>
-          <!-- New Day Selector Dropdown -->
-          <div class="day-selector-container">
-            <select id="daySelector" class="day-selector"></select>
-          </div>
+        <div class="day-counter">
+          <span id="currentDay">Day 1</span>
+          <span style="opacity: 0.6">of 9</span>
         </div>
       </div>
     </header>
@@ -45,7 +42,12 @@
        <div class="swipe-hint">Swipe for next day →</div>
     </main>
 
-    <!-- The bottom nav has been removed -->
+    <!-- Bottom navigation -->
+    <nav class="bottom-nav">
+      <div class="mini-cards" id="miniCards">
+        <!-- Mini cards injected by JS -->
+      </div>
+    </nav>
   </div>
 
   <!-- JavaScript -->

@@ -227,8 +227,8 @@ let isAnimating = false; // Prevents swipe bugs
 
 // Initialize
 function init() {
-  setupDaySelector();
   renderCards();
+  renderMiniCards(); // Restored this function call
   setupEventListeners();
 }
 
@@ -247,7 +247,6 @@ function renderCards() {
   const topCard = stack.querySelector('.card');
   if (topCard) {
     setupSwipeGestures(topCard);
-    // Use a small delay to ensure the DOM is ready for the map
     setTimeout(() => {
       initializeMap(topCard, DATA.days[currentIndex]);
     }, 50);
@@ -298,21 +297,18 @@ function createCard(day, index) {
   return card;
 }
 
-// FIX: Initialize map robustly
+// Initialize map
 function initializeMap(card, day) {
   const index = card.dataset.index;
   const mapId = `map-${index}`;
   const mapContainer = document.getElementById(mapId);
 
-  // Abort if the container doesn't exist in the DOM
   if (!mapContainer) return;
 
-  // Clean up previous map instance if it exists to prevent errors
   if (maps[mapId]) {
     maps[mapId].remove();
     maps[mapId] = null;
   }
-  // Also check if Leaflet has already attached itself to this DOM element
   if (mapContainer._leaflet_id) {
     return;
   }
@@ -335,7 +331,7 @@ function initializeMap(card, day) {
     if (bounds.length > 1) map.fitBounds(bounds, { padding: [30, 30] });
     else map.setView(day.coords, 10);
     
-    maps[mapId] = map; // Cache the new map instance
+    maps[mapId] = map;
   } catch (error) {
     console.error(`Error initializing map:`, error);
   }
@@ -409,7 +405,7 @@ function setupSwipeGestures(card) {
 
 // Animate card swipe
 function swipeCard(direction) {
-  if (isAnimating) return; // FIX: Prevent swipe bug
+  if (isAnimating) return;
   isAnimating = true;
 
   const card = document.querySelector('#cardStack .card:first-child');
@@ -432,7 +428,7 @@ function nextCard() {
   if (currentIndex < DATA.days.length - 1) {
     currentIndex++;
     renderCards();
-    updateDaySelector();
+    renderMiniCards(); // Restored call
   } else {
     renderCards(); // Snap back
   }
@@ -443,7 +439,7 @@ function prevCard() {
   if (currentIndex > 0) {
     currentIndex--;
     renderCards();
-    updateDaySelector();
+    renderMiniCards(); // Restored call
   } else {
     renderCards(); // Snap back
   }
@@ -454,23 +450,26 @@ function jumpToDay(index) {
   if (index === currentIndex) return;
   currentIndex = index;
   renderCards();
-  updateDaySelector();
+  renderMiniCards(); // Restored call
 }
 
-// NEW: Setup the day selector dropdown
-function setupDaySelector() {
-    const selector = document.getElementById('daySelector');
-    selector.innerHTML = DATA.days.map((day, index) => 
-        `<option value="${index}">Day ${index + 1}: ${day.subtitle}</option>`
-    ).join('');
-    selector.value = currentIndex;
-    selector.onchange = (e) => jumpToDay(parseInt(e.target.value, 10));
-}
+// Restored: Render mini cards for bottom nav
+function renderMiniCards() {
+  const container = document.getElementById('miniCards');
+  container.innerHTML = DATA.days.map((_, index) => 
+    `<div class="mini-card ${index === currentIndex ? 'active' : ''}" data-index="${index}">D${index + 1}</div>`
+  ).join('');
+  
+  container.onclick = (e) => {
+    if (e.target.matches('.mini-card')) {
+      jumpToDay(parseInt(e.target.dataset.index, 10));
+    }
+  };
 
-// NEW: Update selector value when swiping
-function updateDaySelector() {
-    const selector = document.getElementById('daySelector');
-    selector.value = currentIndex;
+  const activeCard = container.querySelector('.mini-card.active');
+  if (activeCard) {
+      activeCard.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  }
 }
 
 // Update header text
