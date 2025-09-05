@@ -367,7 +367,8 @@ body::after {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  background: linear-gradient(to bottom, var(--bg-card), #fafffe);
+    background: #ffffff; /* solid white so text underneath doesn't bleed */
+
 }
 .day-title {
   font-family: 'Playfair Display', serif;
