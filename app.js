@@ -1,6 +1,6 @@
 const { useState, useEffect, useRef, useCallback } = React;
 
-// Trip Data
+// Trip Data with your actual images
 const TRIP_DATA = {
   days: [
     {
@@ -12,9 +12,12 @@ const TRIP_DATA = {
       coords: [-40.0696, 175.3807],
       prevCoords: null,
       images: [
-        "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=800",
-        "https://images.unsplash.com/photo-1584132967334-10e028bd69f7?w=800",
-        "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800"
+        "images/Day1.webp",
+        "images/Day1-2.avif",
+        "images/Day1-3.avif",
+        "images/Day1-4.avif",
+        "images/day1smores.jpg",
+        "images/Day1walk.webp"
       ],
       activities: [
         "Relax in Yellow Submarine pod",
@@ -31,9 +34,12 @@ const TRIP_DATA = {
       coords: [-39.0558, 174.0645],
       prevCoords: [-40.0696, 175.3807],
       images: [
-        "https://images.unsplash.com/photo-1523987355523-c7b5b0dd90a7?w=800",
-        "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=800",
-        "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=800"
+        "images/day2camp.jpg",
+        "images/day2dinner.webp",
+        "images/day2falls.avif",
+        "images/day2park.jpg",
+        "images/day2sunset.jpg",
+        "images/day2zoo.jpg"
       ],
       activities: [
         "Catch up with brother and Lisa",
@@ -54,9 +60,14 @@ const TRIP_DATA = {
       coords: [-37.8011, 174.8718],
       prevCoords: [-39.0558, 174.0645],
       images: [
-        "https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?w=800",
-        "https://images.unsplash.com/photo-1502005229762-cf1b2da7c5d6?w=800",
-        "https://images.unsplash.com/photo-1527004760902-e5e8b9e31f5f?w=800"
+        "images/day3airbnb.avif",
+        "images/day3bed.avif",
+        "images/day3coffee.avif",
+        "images/day3falls.jpg",
+        "images/day3forestairbnb.avif",
+        "images/day3inside.avif",
+        "images/day3steak.jpg",
+        "images/day3towns.webp"
       ],
       activities: [
         "Bridal Veil Falls walk",
@@ -75,9 +86,10 @@ const TRIP_DATA = {
       prevCoords: [-37.8011, 174.8718],
       waypoints: [[-38.2614, 175.1037]],
       images: [
-        "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800",
-        "https://images.unsplash.com/photo-1518602164578-cd0074062767?w=800",
-        "https://images.unsplash.com/photo-1553913861-c0fddf2619ee?w=800"
+        "images/day4camp.jpg",
+        "images/day4eatstreet.jpg",
+        "images/day4glowworms.jpg",
+        "images/day4stroll.jpg"
       ],
       activities: [
         "Waitomo Glowworm Caves tour",
@@ -96,9 +108,11 @@ const TRIP_DATA = {
       coords: [-38.1368, 176.2497],
       prevCoords: null,
       images: [
-        "https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=800",
-        "https://images.unsplash.com/photo-1540979388789-6cee28a1cdc9?w=800",
-        "https://images.unsplash.com/photo-1445019980597-93fa8acb246c?w=800"
+        "images/day5roturua.avif",
+        "images/day5roturuawater.jpg",
+        "images/day5zoo.webp",
+        "images/roturuahotpools.webp",
+        "images/roturuakarts.webp"
       ],
       activities: [
         "Zorb Rotorua",
@@ -120,9 +134,10 @@ const TRIP_DATA = {
       prevCoords: [-38.1368, 176.2497],
       waypoints: [[-38.6857, 176.0702]],
       images: [
-        "https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=800",
-        "https://images.unsplash.com/photo-1586348943529-beaae6c28db9?w=800",
-        "https://images.unsplash.com/photo-1531512073830-ba890ca4eba2?w=800"
+        "images/day6taupo.jpg",
+        "images/day6walk.jpg",
+        "images/fay6water.jpg",
+        "images/day6napier.jpg"
       ],
       activities: [
         "Orakei Korako Geothermal Park",
@@ -144,9 +159,11 @@ const TRIP_DATA = {
       prevCoords: [-39.4928, 176.9120],
       waypoints: [[-37.8723, 175.6837]],
       images: [
-        "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=800",
-        "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800",
-        "https://images.unsplash.com/photo-1519452575417-564c1401ecc0?w=800"
+        "images/day7hobbiton.jpg",
+        "images/day7lunch.jpg",
+        "images/day7mount.jpg",
+        "images/day7swim.jpg",
+        "images/day7camp.jpg"
       ],
       activities: [
         "Hobbiton Movie Set Tour",
@@ -165,9 +182,11 @@ const TRIP_DATA = {
       coords: [-37.8376, 176.4171],
       prevCoords: [-37.6878, 176.1651],
       images: [
-        "https://images.unsplash.com/photo-1511497584788-876760111969?w=800",
-        "https://images.unsplash.com/photo-1519904981063-b0cf448d479e?w=800",
-        "https://images.unsplash.com/photo-1439066615861-d1af74d74000?w=800"
+        "images/day8airbnb.avif",
+        "images/day8kayaklake.jpg",
+        "images/day8water.avif",
+        "images/day8water2.avif",
+        "images/day8waterworms.jpg"
       ],
       activities: [
         "Lake Rotoiti swim/kayak",
@@ -186,9 +205,10 @@ const TRIP_DATA = {
       prevCoords: [-37.8376, 176.4171],
       waypoints: [[-40.4734, 175.2808]],
       images: [
-        "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=800",
-        "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=800",
-        "https://images.unsplash.com/photo-1496196614460-48988a57fccf?w=800"
+        "images/day9leaving.jpg",
+        "images/day9walk.jpg",
+        "images/walk9falcon.jpg",
+        "images/walkroturua.jpg"
       ],
       activities: [
         "Levin lunch stop/stroll?",
@@ -202,259 +222,331 @@ const TRIP_DATA = {
   ]
 };
 
-// Theme configurations
+// Theme list
 const themes = ['default', 'theme-lavender', 'theme-peach', 'theme-sky'];
 
 // Main App Component
 function App() {
   const [currentDay, setCurrentDay] = useState(0);
   const [currentTheme, setCurrentTheme] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
-  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
-  const [dragDelta, setDragDelta] = useState({ x: 0, y: 0 });
-  const [showHint, setShowHint] = useState(true);
-  const cardRef = useRef(null);
-  const isScrolling = useRef(false);
+  const [removedCards, setRemovedCards] = useState([]);
+
+  const handleCardRemove = (direction) => {
+    setRemovedCards([...removedCards, currentDay]);
+    
+    // Move to next day after animation
+    setTimeout(() => {
+      if (currentDay < TRIP_DATA.days.length - 1) {
+        setCurrentDay(currentDay + 1);
+        setRemovedCards([]);
+      } else {
+        // Reset to beginning if at end
+        setCurrentDay(0);
+        setRemovedCards([]);
+      }
+    }, 600);
+  };
+
+  const changeTheme = () => {
+    const nextTheme = (currentTheme + 1) % themes.length;
+    setCurrentTheme(nextTheme);
+    document.body.className = themes[nextTheme];
+  };
 
   useEffect(() => {
     document.body.className = themes[currentTheme];
-  }, [currentTheme]);
-
-  useEffect(() => {
-    if (showHint) {
-      const timer = setTimeout(() => setShowHint(false), 3000);
-      return () => clearTimeout(timer);
-    }
-  }, [showHint]);
-
-  const handleDragStart = (e) => {
-    // Don't start drag if clicking on gallery, map, or scrollable content
-    if (e.target.closest('.gallery, .map-wrapper, .scrollable-content')) {
-      return;
-    }
-    
-    const touch = e.touches ? e.touches[0] : e;
-    setIsDragging(true);
-    setDragStart({ x: touch.clientX, y: touch.clientY });
-    setDragDelta({ x: 0, y: 0 });
-    isScrolling.current = false;
-    
-    // Add no-select class to prevent text selection
-    document.body.classList.add('no-select');
-  };
-
-  const handleDragMove = (e) => {
-    if (!isDragging) return;
-    
-    const touch = e.touches ? e.touches[0] : e;
-    const deltaX = touch.clientX - dragStart.x;
-    const deltaY = touch.clientY - dragStart.y;
-    
-    // Check if user is trying to scroll vertically
-    if (!isScrolling.current && Math.abs(deltaY) > Math.abs(deltaX) && Math.abs(deltaY) > 10) {
-      isScrolling.current = true;
-      setIsDragging(false);
-      document.body.classList.remove('no-select');
-      return;
-    }
-    
-    // Only allow horizontal dragging if not scrolling
-    if (!isScrolling.current && Math.abs(deltaX) > 10) {
-      e.preventDefault();
-      setDragDelta({ x: deltaX, y: 0 });
-    }
-  };
-
-  const handleDragEnd = () => {
-    if (!isDragging) return;
-    setIsDragging(false);
-    document.body.classList.remove('no-select');
-    
-    const threshold = window.innerWidth * 0.25;
-    
-    if (Math.abs(dragDelta.x) > threshold) {
-      if (dragDelta.x > 0 && currentDay > 0) {
-        setCurrentDay(currentDay - 1);
-      } else if (dragDelta.x < 0 && currentDay < TRIP_DATA.days.length - 1) {
-        setCurrentDay(currentDay + 1);
-      }
-    }
-    
-    setDragDelta({ x: 0, y: 0 });
-  };
-
-  const handleNext = () => {
-    if (currentDay < TRIP_DATA.days.length - 1) {
-      setCurrentDay(currentDay + 1);
-      setShowHint(false);
-    }
-  };
-
-  const handlePrev = () => {
-    if (currentDay > 0) {
-      setCurrentDay(currentDay - 1);
-      setShowHint(false);
-    }
-  };
-
-  const changeTheme = (index) => {
-    setCurrentTheme(index);
-  };
+  }, []);
 
   return (
     <div className="app-container">
-      <FloatingLeaves />
-      
       <header className="header">
         <div className="header-content">
           <h1 className="brand">North Island Figure 8 Trip</h1>
-          <div className="theme-switcher">
-            {themes.map((_, index) => (
-              <button
-                key={index}
-                className={`theme-btn ${currentTheme === index ? 'active' : ''}`}
-                onClick={() => changeTheme(index)}
-                aria-label={`Theme ${index + 1}`}
-              />
-            ))}
-          </div>
+          <button className="theme-switcher" onClick={changeTheme} aria-label="Change theme">
+            <img src="images/leaves.png" alt="Change theme" />
+          </button>
         </div>
       </header>
 
-      <main className="content-area">
+      <div className="card-container">
         <div className="card-stack">
-          {TRIP_DATA.days.slice(currentDay, currentDay + 3).map((day, index) => (
-            <div
-              key={currentDay + index}
-              className={`card ${isDragging && index === 0 ? 'dragging' : ''}`}
-              style={{
-                transform: index === 0 && isDragging 
-                  ? `translateX(${dragDelta.x}px) rotate(${dragDelta.x * 0.05}deg)`
-                  : undefined,
-                zIndex: 3 - index
-              }}
-              onMouseDown={index === 0 ? handleDragStart : undefined}
-              onMouseMove={index === 0 ? handleDragMove : undefined}
-              onMouseUp={index === 0 ? handleDragEnd : undefined}
-              onMouseLeave={index === 0 ? handleDragEnd : undefined}
-              onTouchStart={index === 0 ? handleDragStart : undefined}
-              onTouchMove={index === 0 ? handleDragMove : undefined}
-              onTouchEnd={index === 0 ? handleDragEnd : undefined}
-              ref={index === 0 ? cardRef : null}
-            >
-              {index === 0 && (
-                <DayCard 
-                  day={day} 
-                  dayIndex={currentDay}
-                  isDragging={isDragging}
-                />
-              )}
-            </div>
+          {TRIP_DATA.days.slice(currentDay, Math.min(currentDay + 3, TRIP_DATA.days.length)).map((day, index) => (
+            <TinderCard
+              key={`${currentDay}-${index}`}
+              day={day}
+              dayIndex={currentDay + index}
+              onRemove={handleCardRemove}
+              isTop={index === 0}
+              position={index}
+            />
           ))}
         </div>
+      </div>
 
-        {showHint && (
-          <div className="swipe-hint">
-            ← Swipe to navigate →
-          </div>
-        )}
-      </main>
-
-      <nav className="nav-controls">
-        <button 
-          className="nav-btn" 
-          onClick={handlePrev}
-          disabled={currentDay === 0}
-          aria-label="Previous day"
-        >
-          ←
-        </button>
-        <div className="day-indicator">
-          Day {currentDay + 1} of {TRIP_DATA.days.length}
-        </div>
-        <button 
-          className="nav-btn" 
-          onClick={handleNext}
-          disabled={currentDay === TRIP_DATA.days.length - 1}
-          aria-label="Next day"
-        >
-          →
-        </button>
-      </nav>
+      <div className="day-counter">
+        Day {currentDay + 1} of {TRIP_DATA.days.length}
+      </div>
     </div>
   );
 }
 
-// Day Card Component
-function DayCard({ day, dayIndex, isDragging }) {
-  const [currentImage, setCurrentImage] = useState(0);
-  const mapRef = useRef(null);
-  const mapInstanceRef = useRef(null);
+// Tinder Card Component
+function TinderCard({ day, dayIndex, onRemove, isTop, position }) {
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragDelta, setDragDelta] = useState({ x: 0, y: 0 });
+  const [isRemoving, setIsRemoving] = useState(false);
+  const [swipeDirection, setSwipeDirection] = useState(null);
+  const cardRef = useRef(null);
+  const hammerRef = useRef(null);
 
   useEffect(() => {
-    // Initialize map
-    if (mapRef.current && !mapInstanceRef.current) {
-      const map = L.map(mapRef.current, {
-        zoomControl: false,
-        attributionControl: false,
-        dragging: false,  // Disable map dragging on mobile
-        touchZoom: false, // Disable pinch zoom
-        scrollWheelZoom: false, // Disable scroll zoom
-        doubleClickZoom: false, // Disable double click zoom
-        boxZoom: false,
-        keyboard: false,
-        tap: false
-      });
+    if (!isTop || !cardRef.current) return;
 
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        maxZoom: 19
-      }).addTo(map);
+    // Initialize Hammer.js for touch gestures
+    const hammer = new Hammer(cardRef.current);
+    hammer.get('pan').set({ direction: Hammer.DIRECTION_ALL });
+    
+    hammer.on('panstart', () => {
+      setIsDragging(true);
+      document.body.classList.add('no-select');
+    });
 
-      // Add markers and route
-      if (day.coords) {
-        const bounds = [day.coords];
-        
-        if (day.prevCoords) {
-          bounds.push(day.prevCoords);
-          const route = [day.prevCoords];
-          if (day.waypoints) {
-            route.push(...day.waypoints);
-          }
-          route.push(day.coords);
-          
-          L.polyline(route, {
-            color: '#7fb99a',
-            weight: 3,
-            opacity: 0.8
-          }).addTo(map);
-          
-          L.circleMarker(day.prevCoords, {
-            radius: 6,
-            color: '#fff',
-            fillColor: '#a8d4bf',
-            fillOpacity: 1,
-            weight: 2
-          }).addTo(map);
-        }
-        
-        // Custom marker icon
-        const icon = L.divIcon({
-          className: 'custom-marker',
-          html: '<div style="background: #7fb99a; width: 12px; height: 12px; border-radius: 50%; border: 2px solid white;"></div>',
-          iconSize: [16, 16],
-          iconAnchor: [8, 8]
-        });
-        
-        L.marker(day.coords, { icon }).addTo(map);
-        
-        if (bounds.length > 1) {
-          map.fitBounds(bounds, { padding: [30, 30] });
-        } else {
-          map.setView(day.coords, 10);
-        }
-        
-        mapInstanceRef.current = map;
+    hammer.on('panmove', (e) => {
+      setDragDelta({ x: e.deltaX, y: e.deltaY });
+      
+      // Show swipe indicators
+      if (e.deltaX > 50) {
+        setSwipeDirection('right');
+      } else if (e.deltaX < -50) {
+        setSwipeDirection('left');
+      } else {
+        setSwipeDirection(null);
       }
+    });
+
+    hammer.on('panend', (e) => {
+      setIsDragging(false);
+      document.body.classList.remove('no-select');
+      
+      const threshold = window.innerWidth * 0.25;
+      
+      if (Math.abs(e.deltaX) > threshold) {
+        // Trigger swipe animation
+        setIsRemoving(true);
+        const direction = e.deltaX > 0 ? 'right' : 'left';
+        onRemove(direction);
+      } else {
+        // Snap back
+        setDragDelta({ x: 0, y: 0 });
+        setSwipeDirection(null);
+      }
+    });
+
+    hammerRef.current = hammer;
+
+    return () => {
+      hammer.destroy();
+    };
+  }, [isTop, onRemove]);
+
+  const cardStyle = isTop && !isRemoving ? {
+    transform: `translateX(${dragDelta.x}px) translateY(${dragDelta.y}px) rotate(${dragDelta.x * 0.05}deg)`,
+    transition: isDragging ? 'none' : 'transform 0.3s ease-out'
+  } : {};
+
+  return (
+    <div
+      ref={cardRef}
+      className={`tinder-card ${isRemoving ? `going-${swipeDirection || 'left'}` : ''} ${isDragging ? 'dragging' : ''}`}
+      style={{
+        ...cardStyle,
+        zIndex: 3 - position
+      }}
+    >
+      <CardContent day={day} />
+      
+      {isTop && (
+        <>
+          <div className={`swipe-indicator like ${swipeDirection === 'right' ? 'visible' : ''}`}>
+            👍
+          </div>
+          <div className={`swipe-indicator nope ${swipeDirection === 'left' ? 'visible' : ''}`}>
+            👎
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+// Card Content Component
+function CardContent({ day }) {
+  const [currentImage, setCurrentImage] = useState(0);
+  const [mapActive, setMapActive] = useState(false);
+  const carouselRef = useRef(null);
+  const mapRef = useRef(null);
+  const mapInstanceRef = useRef(null);
+  const touchStartX = useRef(0);
+  const touchStartY = useRef(0);
+
+  // Handle image carousel touch/swipe
+  useEffect(() => {
+    const carousel = carouselRef.current;
+    if (!carousel) return;
+
+    let startX = 0;
+    let currentX = 0;
+    let isDragging = false;
+
+    const handleTouchStart = (e) => {
+      startX = e.touches[0].clientX;
+      touchStartX.current = e.touches[0].clientX;
+      touchStartY.current = e.touches[0].clientY;
+      isDragging = true;
+      carousel.classList.remove('smooth');
+    };
+
+    const handleTouchMove = (e) => {
+      if (!isDragging) return;
+      
+      const deltaX = e.touches[0].clientX - touchStartX.current;
+      const deltaY = e.touches[0].clientY - touchStartY.current;
+      
+      // Only handle horizontal swipes
+      if (Math.abs(deltaX) > Math.abs(deltaY)) {
+        e.preventDefault();
+        e.stopPropagation();
+        currentX = e.touches[0].clientX;
+        const diff = currentX - startX;
+        carousel.style.transform = `translateX(calc(-${currentImage * 100}% + ${diff}px))`;
+      }
+    };
+
+    const handleTouchEnd = (e) => {
+      if (!isDragging) return;
+      isDragging = false;
+      carousel.classList.add('smooth');
+      
+      const diff = currentX - startX;
+      const threshold = carousel.offsetWidth * 0.2;
+      
+      if (Math.abs(diff) > threshold) {
+        if (diff > 0 && currentImage > 0) {
+          setCurrentImage(currentImage - 1);
+        } else if (diff < 0 && currentImage < day.images.length - 1) {
+          setCurrentImage(currentImage + 1);
+        } else {
+          carousel.style.transform = `translateX(-${currentImage * 100}%)`;
+        }
+      } else {
+        carousel.style.transform = `translateX(-${currentImage * 100}%)`;
+      }
+    };
+
+    // Mouse events for desktop
+    const handleMouseDown = (e) => {
+      startX = e.clientX;
+      touchStartX.current = e.clientX;
+      touchStartY.current = e.clientY;
+      isDragging = true;
+      carousel.classList.remove('smooth');
+      e.preventDefault();
+    };
+
+    const handleMouseMove = (e) => {
+      if (!isDragging) return;
+      e.preventDefault();
+      currentX = e.clientX;
+      const diff = currentX - startX;
+      carousel.style.transform = `translateX(calc(-${currentImage * 100}% + ${diff}px))`;
+    };
+
+    const handleMouseUp = () => {
+      if (!isDragging) return;
+      handleTouchEnd();
+    };
+
+    carousel.addEventListener('touchstart', handleTouchStart, { passive: false });
+    carousel.addEventListener('touchmove', handleTouchMove, { passive: false });
+    carousel.addEventListener('touchend', handleTouchEnd);
+    carousel.addEventListener('mousedown', handleMouseDown);
+    carousel.addEventListener('mousemove', handleMouseMove);
+    carousel.addEventListener('mouseup', handleMouseUp);
+    carousel.addEventListener('mouseleave', handleMouseUp);
+
+    return () => {
+      carousel.removeEventListener('touchstart', handleTouchStart);
+      carousel.removeEventListener('touchmove', handleTouchMove);
+      carousel.removeEventListener('touchend', handleTouchEnd);
+      carousel.removeEventListener('mousedown', handleMouseDown);
+      carousel.removeEventListener('mousemove', handleMouseMove);
+      carousel.removeEventListener('mouseup', handleMouseUp);
+      carousel.removeEventListener('mouseleave', handleMouseUp);
+    };
+  }, [currentImage, day.images.length]);
+
+  // Update carousel position when image changes
+  useEffect(() => {
+    if (carouselRef.current) {
+      carouselRef.current.style.transform = `translateX(-${currentImage * 100}%)`;
+    }
+  }, [currentImage]);
+
+  // Initialize map when activated
+  useEffect(() => {
+    if (!mapActive || !mapRef.current || mapInstanceRef.current) return;
+
+    const map = L.map(mapRef.current, {
+      zoomControl: true,
+      attributionControl: false
+    });
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      maxZoom: 19
+    }).addTo(map);
+
+    if (day.coords) {
+      const bounds = [day.coords];
+      
+      if (day.prevCoords) {
+        bounds.push(day.prevCoords);
+        const route = [day.prevCoords];
+        if (day.waypoints) {
+          route.push(...day.waypoints);
+        }
+        route.push(day.coords);
+        
+        L.polyline(route, {
+          color: '#7fb99a',
+          weight: 3,
+          opacity: 0.8
+        }).addTo(map);
+        
+        L.circleMarker(day.prevCoords, {
+          radius: 6,
+          color: '#fff',
+          fillColor: '#a8d4bf',
+          fillOpacity: 1,
+          weight: 2
+        }).addTo(map);
+      }
+      
+      const icon = L.divIcon({
+        className: 'custom-marker',
+        html: '<div style="background: #7fb99a; width: 12px; height: 12px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.2);"></div>',
+        iconSize: [16, 16],
+        iconAnchor: [8, 8]
+      });
+      
+      L.marker(day.coords, { icon }).addTo(map);
+      
+      if (bounds.length > 1) {
+        map.fitBounds(bounds, { padding: [30, 30] });
+      } else {
+        map.setView(day.coords, 10);
+      }
+      
+      mapInstanceRef.current = map;
     }
 
     return () => {
@@ -463,23 +555,14 @@ function DayCard({ day, dayIndex, isDragging }) {
         mapInstanceRef.current = null;
       }
     };
-  }, [day]);
-
-  const nextImage = (e) => {
-    e.stopPropagation();
-    setCurrentImage((prev) => (prev + 1) % day.images.length);
-  };
-
-  const prevImage = (e) => {
-    e.stopPropagation();
-    setCurrentImage((prev) => (prev - 1 + day.images.length) % day.images.length);
-  };
+  }, [mapActive, day]);
 
   return (
     <div className="card-content">
-      <div className="gallery">
+      <div className="image-carousel">
         <div 
-          className="gallery-container"
+          ref={carouselRef}
+          className="carousel-track smooth"
           style={{ transform: `translateX(-${currentImage * 100}%)` }}
         >
           {day.images.map((img, index) => (
@@ -487,100 +570,72 @@ function DayCard({ day, dayIndex, isDragging }) {
               key={index}
               src={img}
               alt={`${day.title} - Image ${index + 1}`}
-              className="gallery-image"
+              className="carousel-image"
               draggable="false"
-            />
-          ))}
-        </div>
-        
-        {!isDragging && (
-          <>
-            <button className="gallery-nav prev" onClick={prevImage}>‹</button>
-            <button className="gallery-nav next" onClick={nextImage}>›</button>
-          </>
-        )}
-        
-        <div className="gallery-dots">
-          {day.images.map((_, index) => (
-            <div
-              key={index}
-              className={`dot ${index === currentImage ? 'active' : ''}`}
-              onClick={(e) => {
-                e.stopPropagation();
-                setCurrentImage(index);
+              onError={(e) => {
+                e.target.src = `https://via.placeholder.com/400x300/7fb99a/ffffff?text=${day.subtitle}`;
               }}
             />
           ))}
         </div>
-      </div>
-
-      <div className="scrollable-content">
-        <div className="card-info">
-          <h2 className="day-title">{day.title} – {day.subtitle}</h2>
-          
-          <div className="info-pills">
-            {day.drive && (
-              <div className="pill">
-                <svg viewBox="0 0 20 20">
-                  <path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/>
-                  <path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7a1 1 0 00-1 1v6.05A2.5 2.5 0 0115.95 16H17a1 1 0 001-1v-5a1 1 0 00-.293-.707l-2-2A1 1 0 0015 7h-1z"/>
-                </svg>
-                {day.drive}
-              </div>
-            )}
-            <div className="pill">
-              <svg viewBox="0 0 20 20">
-                <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
-              </svg>
-              {day.accommodation}
-            </div>
-          </div>
-
-          <div className="activities">
-            <div className="activities-title">Activities</div>
-            {day.activities.map((activity, index) => (
-              <div 
-                key={index} 
-                className={`activity ${activity.includes('⛽') || activity.includes('💰') ? 'fuel-info' : ''}`}
-              >
-                <div className="activity-dot"></div>
-                <span>{activity}</span>
-              </div>
-            ))}
-          </div>
-
-          <div className="map-wrapper">
-            <div className="map-overlay"></div>
-            <div className="map-container">
-              <div ref={mapRef} style={{ width: '100%', height: '100%' }}></div>
-            </div>
-          </div>
+        
+        <div className="carousel-dots">
+          {day.images.map((_, index) => (
+            <div
+              key={index}
+              className={`carousel-dot ${index === currentImage ? 'active' : ''}`}
+              onClick={() => setCurrentImage(index)}
+            />
+          ))}
         </div>
       </div>
-    </div>
-  );
-}
 
-// Floating Leaves Background
-function FloatingLeaves() {
-  const leaves = Array.from({ length: 15 }, (_, i) => ({
-    id: i,
-    left: Math.random() * 100,
-    delay: Math.random() * 15
-  }));
+      <div className="card-info-section">
+        <h2 className="day-header">{day.title} – {day.subtitle}</h2>
+        
+        <div className="info-badges">
+          {day.drive && (
+            <div className="info-badge">
+              <svg viewBox="0 0 20 20">
+                <path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/>
+                <path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7a1 1 0 00-1 1v6.05A2.5 2.5 0 0115.95 16H17a1 1 0 001-1v-5a1 1 0 00-.293-.707l-2-2A1 1 0 0015 7h-1z"/>
+              </svg>
+              {day.drive}
+            </div>
+          )}
+          <div className="info-badge">
+            <svg viewBox="0 0 20 20">
+              <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
+            </svg>
+            {day.accommodation}
+          </div>
+        </div>
 
-  return (
-    <div className="floating-leaves">
-      {leaves.map(leaf => (
-        <div
-          key={leaf.id}
-          className="leaf"
-          style={{
-            left: `${leaf.left}%`,
-            animationDelay: `${leaf.delay}s`
-          }}
-        />
-      ))}
+        <div className="activities-section">
+          <div className="activities-label">Activities</div>
+          {day.activities.map((activity, index) => (
+            <div 
+              key={index} 
+              className={`activity-item ${activity.includes('⛽') || activity.includes('💰') ? 'fuel-item' : ''}`}
+            >
+              <div className="activity-bullet"></div>
+              <span>{activity}</span>
+            </div>
+          ))}
+        </div>
+
+        <div className="map-section" onClick={() => setMapActive(!mapActive)}>
+          {!mapActive ? (
+            <div className="map-placeholder">
+              📍 Tap to view interactive map
+            </div>
+          ) : (
+            <div className="map-container map-active">
+              <div ref={mapRef} style={{ width: '100%', height: '100%' }}></div>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
