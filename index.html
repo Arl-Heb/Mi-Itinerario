@@ -30,7 +30,7 @@
 
     <!-- Theme (colour) changer -->
     <div class="color-changer-wrapper" id="colorChangerWrapper">
-      <button id="colorChanger" class="color-changer fab-color" aria-label="Change theme">
+      <button id="colorChanger" class="color-changer" aria-label="Change theme" title="Change theme">
         <img src="images/leaves.png" alt="">
       </button>
     </div>
@@ -39,10 +39,10 @@
     <main class="content-area">
       <div class="card-stack" id="cardStack"></div>
 
-      <!-- Swipe hint -->
+      <!-- Swipe hint (kept out of the way) -->
       <div class="swipe-hint" role="note">Swipe for next day →</div>
     </main>
-    
+
     <!-- Day selector pinned to bottom -->
     <div class="day-selector-container">
       <button id="daySelectToggle" class="day-select-toggle" aria-expanded="false">
@@ -51,6 +51,15 @@
       </button>
       <ul id="daySelectDropdown" class="day-select-dropdown"></ul>
     </div>
+  </div>
+
+  <!-- Lightbox for full-size images -->
+  <div id="lightbox" class="lightbox" aria-hidden="true">
+    <div class="lightbox-backdrop" data-close></div>
+    <img id="lightboxImage" alt="">
+    <button class="lightbox-nav prev" aria-label="Previous image">‹</button>
+    <button class="lightbox-nav next" aria-label="Next image">›</button>
+    <button class="lightbox-close" aria-label="Close" data-close>×</button>
   </div>
 
   <!-- JavaScript -->

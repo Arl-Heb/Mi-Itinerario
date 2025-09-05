@@ -1,4 +1,4 @@
-// Data (Your original data is preserved)
+// Data (preserved)
 const DATA = {
   days: [
     {
@@ -229,12 +229,18 @@ let isAnimating = false;
 const themes = ['default', 'theme-lavender', 'theme-peach', 'theme-sky'];
 let currentThemeIndex = 0;
 
+// Lightbox state
+let lightboxOpen = false;
+let lightboxImages = [];
+let lightboxPos = 0;
+
 // Initialize
 function init() {
   setupThemeChanger();
   setupDaySelector(); 
   renderCards();
   setupEventListeners();
+  setupLightbox();
 }
 
 // Render cards
@@ -273,7 +279,7 @@ function createCard(day, index) {
       <div class="image-gallery">
         <button class="gallery-nav prev" aria-label="Previous photo">‹</button>
         <div class="gallery-scroll" id="gallery-${index}">
-          ${day.images.map(img => `<img src="${img}" alt="${day.title}" class="gallery-image" loading="lazy" onerror="this.src='${fallbackImage}'">`).join('')}
+          ${day.images.map(img => `<img src="${img}" alt="${day.title}" class="gallery-image" loading="lazy" onerror="this.src='${fallbackImage}'" data-full="${img}">`).join('')}
         </div>
         <button class="gallery-nav next" aria-label="Next photo">›</button>
         <div class="image-indicators">
@@ -298,8 +304,8 @@ function createCard(day, index) {
 
   const gallery = card.querySelector(`#gallery-${index}`);
 
-  // Desktop: vertical wheel scrolls the horizontal gallery
   if (gallery) {
+    // Desktop: vertical wheel scrolls the horizontal gallery
     gallery.addEventListener('wheel', (e) => {
       if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
         e.preventDefault();
@@ -330,6 +336,11 @@ function createCard(day, index) {
     };
     prev.addEventListener('click', () => jump(-1));
     next.addEventListener('click', () => jump(1));
+
+    // Open lightbox on image click
+    gallery.querySelectorAll('.gallery-image').forEach((img, i) => {
+      img.addEventListener('click', () => openLightbox(day.images, i));
+    });
   }
 
   return card;
@@ -347,9 +358,7 @@ function initializeMap(card, day) {
     maps[mapId].remove();
     maps[mapId] = null;
   }
-  if (mapContainer._leaflet_id) {
-    return;
-  }
+  if (mapContainer._leaflet_id) return;
 
   try {
     const map = L.map(mapId, { zoomControl: false, attributionControl: true });
@@ -423,15 +432,16 @@ function setupSwipeGestures(card) {
     card.removeEventListener('touchend', onDragEnd);
 
     if (Math.abs(diff) > swipeThreshold) {
-      // FIXED: swipe RIGHT (positive) -> NEXT, swipe LEFT (negative) -> PREV
-      swipeCard(diff > 0 ? 'next' : 'prev');
+      // Corrected swipe direction:
+      // swipe left (negative) -> NEXT, swipe right (positive) -> PREV
+      swipeCard(diff < 0 ? 'next' : 'prev');
     } else {
       card.style.transform = '';
     }
   };
 
   const onDragStart = (e) => {
-    if (isAnimating || e.target.closest('.gallery-scroll, .map-container, .day-selector-container')) return;
+    if (isAnimating || lightboxOpen || e.target.closest('.gallery-scroll, .map-container, .day-selector-container')) return;
     isDragging = true;
     isScrolling = false;
     const touch = e.touches ? e.touches[0] : e;
@@ -461,7 +471,7 @@ function swipeCard(direction) {
       return;
   }
   
-  card.classList.add(direction === 'next' ? 'swiped-right' : 'swiped-left');
+  card.classList.add(direction === 'next' ? 'swiped-left' : 'swiped-right');
   
   setTimeout(() => {
     if (direction === 'next') nextCard();
@@ -543,7 +553,6 @@ function updateDaySelector() {
     <span class="toggle-text">Current: ${DATA.days[currentIndex].title} - ${DATA.days[currentIndex].subtitle}</span>
     <span class="chevron" aria-hidden="true"></span>
   `;
-  // preserve aria-expanded state
   const expanded = document.getElementById('daySelectDropdown').classList.contains('is-open');
   toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
 
@@ -572,10 +581,65 @@ function setupThemeChanger() {
   });
 }
 
+// Lightbox
+function setupLightbox() {
+  const lb = document.getElementById('lightbox');
+  const img = document.getElementById('lightboxImage');
+  const prev = lb.querySelector('.lightbox-nav.prev');
+  const next = lb.querySelector('.lightbox-nav.next');
+
+  const closeEls = lb.querySelectorAll('[data-close]');
+  closeEls.forEach(el => el.addEventListener('click', closeLightbox));
+
+  prev.addEventListener('click', () => moveLightbox(-1));
+  next.addEventListener('click', () => moveLightbox(1));
+
+  // swipe support inside lightbox
+  let sx = 0, cx = 0, dragging = false;
+  img.addEventListener('touchstart', e => { dragging = true; sx = cx = e.touches[0].pageX; }, { passive: true });
+  img.addEventListener('touchmove', e => { if (!dragging) return; cx = e.touches[0].pageX; }, { passive: true });
+  img.addEventListener('touchend', () => {
+    if (!dragging) return;
+    dragging = false;
+    const diff = cx - sx;
+    if (Math.abs(diff) > 40) moveLightbox(diff < 0 ? 1 : -1);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (!lightboxOpen) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') moveLightbox(-1);
+    if (e.key === 'ArrowRight') moveLightbox(1);
+  });
+}
+function openLightbox(images, startIndex = 0) {
+  lightboxImages = images.slice();
+  lightboxPos = Math.max(0, Math.min(startIndex, lightboxImages.length - 1));
+  const lb = document.getElementById('lightbox');
+  const img = document.getElementById('lightboxImage');
+  img.src = lightboxImages[lightboxPos];
+  lb.classList.add('is-open');
+  lb.setAttribute('aria-hidden', 'false');
+  lightboxOpen = true;
+}
+function closeLightbox() {
+  const lb = document.getElementById('lightbox');
+  lb.classList.remove('is-open');
+  lb.setAttribute('aria-hidden', 'true');
+  lightboxOpen = false;
+}
+function moveLightbox(step) {
+  if (!lightboxImages.length) return;
+  lightboxPos = (lightboxPos + step + lightboxImages.length) % lightboxImages.length;
+  const img = document.getElementById('lightboxImage');
+  img.src = lightboxImages[lightboxPos];
+}
+
 // Global listeners
 function setupEventListeners() {
   document.addEventListener('keydown', (e) => {
-    // Arrow keys match swipe direction: Right → next, Left → prev
+    // Arrow keys match swipe direction
+    if (lightboxOpen) return;
     if (e.key === 'ArrowLeft') swipeCard('prev');
     if (e.key === 'ArrowRight') swipeCard('next');
   });
