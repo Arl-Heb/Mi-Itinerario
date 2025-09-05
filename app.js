@@ -21,7 +21,7 @@ const DATA = {
         "Relax in Yellow Submarine pod",
         "Dinner in Marton",
         "Evening bush walk",
-        "⛽ Daily fuel: ~$0 (no driving)"
+        
       ]
     },
     {
@@ -47,7 +47,7 @@ const DATA = {
         "Dawson Falls (Mt Taranaki)",
         "Pukekura Park walk",
         "Fitzroy Beach sunset",
-        "⛽ Daily fuel: ~$43 (280km)"
+        "⛽ Approx Daily fuel: ~$43 (280km)"
       ]
     },
     {
@@ -72,7 +72,7 @@ const DATA = {
         "Bridal Veil Falls walk",
         "Explore Raglan cafés & surf shops",
         "Ngarunui Beach sunset",
-        "⛽ Daily fuel: ~$37 (240km)"
+        "⛽ Approx Daily fuel: ~$37 (240km)"
       ]
     },
     {
@@ -95,7 +95,7 @@ const DATA = {
         "Dinner at Eat Street",
         "Rotorua lakefront stroll",
         "Campground hot pools",
-        "⛽ Daily fuel: ~$46 (300km)"
+        "⛽ Approx Daily fuel: ~$46 (300km)"
       ]
     },
     {
@@ -120,13 +120,13 @@ const DATA = {
         "Paradise Valley Springs Zoo",
         "Kuirau Park geothermal walk",
         "Polynesian Spa Hot Pools",
-        "⛽ Daily fuel: ~$8 (local driving)"
+        "⛽Approx Daily fuel: ~$8 (local driving)"
       ]
     },
     {
       title: "Day 6",
       subtitle: "Taupō → Napier",
-      accommodation: "With friend in Napier/Hastings",
+      accommodation: "TBD- Seeing Friends ",
       drive: "3h 30min total",
       distance: 280,
       coords: [-39.4928, 176.9120],
@@ -144,8 +144,8 @@ const DATA = {
         "Tupapakurua Falls Track",
         "Spa Thermal Park hot stream",
         "Aratiatia Rapids",
-        "Evening in Napier/Hastings",
-        "⛽ Daily fuel: ~$43 (280km)"
+        "Evening in Napier/Hastings with friends",
+        "⛽ Approx Daily fuel: ~$43 (280km)"
       ]
     },
     {
@@ -169,7 +169,7 @@ const DATA = {
         "Mount Maunganui beach swim",
         "Mount Hot Pools",
         "Summit Hike (1h climb)",
-        "⛽ Daily fuel: ~$62 (400km)"
+        "⛽ Approx Daily fuel: ~$62 (400km)"
       ]
     },
     {
@@ -191,7 +191,7 @@ const DATA = {
         "Lake Rotoiti swim/kayak",
         "Sunset by the lake",
         "Secluded lakeside retreat",
-        "⛽ Daily fuel: ~$25 (160km)"
+        "⛽ Approx Daily fuel: ~$25 (160km)"
       ]
     },
     {
@@ -210,11 +210,11 @@ const DATA = {
         "images/walkroturua.jpg"
       ],
       activities: [
-        "Levin lunch stop",
+        "Levin lunch stop/stroll?",
         "Lake Horowhenua walk",
         "Wellington ferry check-in",
-        "Journey to South Island begins!",
-        "⛽ Daily fuel: ~$69 (450km)",
+        "Journey closer to Hanzo begins!",
+        "⛽ Approx Daily fuel: ~$69 (450km)",
         "💰 Total trip fuel: ~$333"
       ]
     }
