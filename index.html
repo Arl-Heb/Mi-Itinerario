@@ -16,53 +16,16 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
+  <!-- React -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
   <!-- Styles -->
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="app-container">
-    <!-- Header -->
-    <header class="header">
-      <div class="header-content">
-        <div class="brand">North Island Figure 8 Trip</div>
-      </div>
-    </header>
-
-    <!-- Theme (colour) changer -->
-    <div class="color-changer-wrapper" id="colorChangerWrapper">
-      <button id="colorChanger" class="color-changer" aria-label="Change theme" title="Change theme">
-        <img src="images/leaves.png" alt="">
-      </button>
-    </div>
-
-    <!-- Main Content Area -->
-    <main class="content-area">
-      <div class="card-stack" id="cardStack"></div>
-
-      <!-- Swipe hint (kept out of the way) -->
-      <div class="swipe-hint" role="note">Swipe for next day →</div>
-    </main>
-
-    <!-- Day selector pinned to bottom -->
-    <div class="day-selector-container">
-      <button id="daySelectToggle" class="day-select-toggle" aria-expanded="false">
-        <span class="toggle-text">Select Day</span>
-        <span class="chevron" aria-hidden="true"></span>
-      </button>
-      <ul id="daySelectDropdown" class="day-select-dropdown"></ul>
-    </div>
-  </div>
-
-  <!-- Lightbox for full-size images -->
-  <div id="lightbox" class="lightbox" aria-hidden="true">
-    <div class="lightbox-backdrop" data-close></div>
-    <img id="lightboxImage" alt="">
-    <button class="lightbox-nav prev" aria-label="Previous image">‹</button>
-    <button class="lightbox-nav next" aria-label="Next image">›</button>
-    <button class="lightbox-close" aria-label="Close" data-close>×</button>
-  </div>
-
-  <!-- JavaScript -->
-  <script src="app.js"></script>
+  <div id="root"></div>
+  <script type="text/babel" src="app.js"></script>
 </body>
 </html>
