@@ -8,7 +8,6 @@
   <title>North Island Figure 8 Trip</title>
 
   <!-- Fonts -->
-  <!-- MODIFIED: Added 'Dancing Script' for the elegant title font -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
@@ -21,18 +20,24 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- This is the main container that will be centered on desktop -->
+  <!-- This is the main container that will now fill the screen -->
   <div class="app-container">
     <!-- Header -->
     <header class="header">
       <div class="header-content">
-        <div class="brand">NZ Figure 8</div>
-        <div class="day-counter">
-          <span id="currentDay">Day 1</span>
-          <span style="opacity: 0.6">of 9</span>
-        </div>
+        <div class="brand">North Island Figure 8 Trip</div>
+        <!-- Day Counter has been removed -->
       </div>
     </header>
+
+    <!-- The color changer button is now positioned independently -->
+    <div class="color-changer-wrapper" id="colorChangerWrapper">
+      <button id="colorChanger" class="color-changer" title="Change Theme">
+        <!-- MODIFIED: Corrected image path -->
+        <img src="leaves.png" alt="Change Colour Theme">
+      </button>
+      <span class="color-changer-label">Colour Change</span>
+    </div>
 
     <!-- Main Content Area for Cards -->
     <main class="content-area">
@@ -41,13 +46,15 @@
       </div>
        <div class="swipe-hint">Swipe for next day →</div>
     </main>
+    
+    <!-- MODIFIED: Day Selector is now at the bottom of the viewport -->
+    <div class="day-selector-container">
+      <button id="daySelectToggle" class="day-select-toggle">Select Day</button>
+      <ul id="daySelectDropdown" class="day-select-dropdown">
+        <!-- Options will be populated by JavaScript -->
+      </ul>
+    </div>
 
-    <!-- Bottom navigation -->
-    <nav class="bottom-nav">
-      <div class="mini-cards" id="miniCards">
-        <!-- Mini cards injected by JS -->
-      </div>
-    </nav>
   </div>
 
   <!-- JavaScript -->

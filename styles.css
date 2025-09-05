@@ -15,6 +15,41 @@
   --card-radius: 24px;
 }
 
+/* --- THEMES --- */
+body.theme-lavender {
+  --bg-light: #f3f0f9;
+  --bg-medium: #e9e3f5;
+  --accent-primary: #a08fc2;
+  --accent-light: #c3b6dd;
+  --accent-dark: #7b6a9b;
+  --text-dark: #4b425f;
+  --text-medium: #695d82;
+  --text-light: #8d81a8;
+}
+
+body.theme-peach {
+  --bg-light: #fff4f0;
+  --bg-medium: #ffe8e0;
+  --accent-primary: #ff8c66;
+  --accent-light: #ffab91;
+  --accent-dark: #d96d4a;
+  --text-dark: #663c2c;
+  --text-medium: #995b43;
+  --text-light: #b87a61;
+}
+
+body.theme-sky {
+  --bg-light: #eff7ff;
+  --bg-medium: #e0f0ff;
+  --accent-primary: #77b5fe;
+  --accent-light: #a4d0fe;
+  --accent-dark: #5294e2;
+  --text-dark: #2c4a6b;
+  --text-medium: #4a74a2;
+  --text-light: #6b93c0;
+}
+
+
 * {
   margin: 0;
   padding: 0;
@@ -29,10 +64,7 @@ html, body {
   height: 100%;
   overflow: hidden;
   touch-action: pan-y;
-  /* MODIFIED: This centers the app container on desktop */
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  transition: background 0.5s ease;
 }
 
 body::before,
@@ -42,6 +74,7 @@ body::after {
   border-radius: 50%;
   opacity: 0.3;
   pointer-events: none;
+  transition: background 0.5s ease;
 }
 
 body::before {
@@ -60,19 +93,14 @@ body::after {
   left: -150px;
 }
 
-/* MODIFIED: The app container is now constrained on desktop */
 .app-container {
   width: 100%;
   height: 100%;
-  max-width: 480px;
-  max-height: 850px;
   display: flex;
   flex-direction: column;
   position: relative;
   background-color: var(--bg-light);
-  box-shadow: var(--shadow-lg);
-  border-radius: var(--card-radius);
-  overflow: hidden;
+  transition: background-color 0.5s ease;
 }
 
 .header {
@@ -87,45 +115,154 @@ body::after {
 .header-content {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  max-width: 500px;
+  justify-content: flex-start; 
+  gap: 16px;
+  max-width: 100%;
   margin: 0 auto;
 }
-/* MODIFIED: Brand title now uses the new elegant font */
+
 .brand {
   font-family: 'Dancing Script', cursive;
-  font-size: 2.2rem; /* Increased size for better effect */
+  font-size: 1.8rem; 
   font-weight: 700;
   color: var(--accent-dark);
-  line-height: 1; /* Adjust line height for the new font */
+  line-height: 1.2;
+  flex-shrink: 1;
 }
-.day-counter {
+
+/* MODIFIED: Floating animation for color changer */
+@keyframes float {
+	0% { transform: translatey(0px); }
+	50% { transform: translatey(-8px); }
+	100% { transform: translatey(0px); }
+}
+
+.color-changer-wrapper {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 110;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  background: var(--bg-card);
-  border: 1px solid var(--border-light);
-  border-radius: 20px;
-  font-size: 0.9rem;
+  animation: float 4s ease-in-out infinite;
+}
+.color-changer {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
   color: var(--text-medium);
-  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  padding: 0;
+}
+.color-changer img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(var(--shadow-sm));
+}
+.color-changer:hover {
+  transform: scale(1.1);
+}
+.color-changer-label {
+  font-size: 0.65rem;
+  font-weight: 500;
+  color: var(--text-medium);
+  margin-top: 4px;
 }
 
 .content-area {
   flex: 1;
   display: flex;
+  flex-direction: column; 
   align-items: center;
   justify-content: center;
-  padding: 80px 16px 12px;
+  /* MODIFIED: Adjusted padding to account for dropdown at bottom */
+  padding: 80px 16px 80px;
   position: relative;
   min-height: 0;
 }
+
+
+/* MODIFIED: Day selector is now at the bottom, centered */
+.day-selector-container {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 600px;
+  padding: 16px;
+  z-index: 50;
+}
+.day-select-toggle {
+  width: 100%;
+  padding: 12px 16px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-medium);
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 16px;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+  transition: background-color 0.2s ease;
+}
+.day-select-toggle:hover {
+  background-color: var(--bg-light);
+}
+.day-select-dropdown {
+  position: absolute;
+  bottom: calc(100% + 4px); 
+  left: 0;
+  right: 0;
+  background: var(--bg-card);
+  border-radius: 16px;
+  box-shadow: var(--shadow-md);
+  list-style: none;
+  padding: 8px;
+  margin: 0;
+  max-height: 250px;
+  overflow-y: auto;
+  opacity: 0;
+  transform: scaleY(0.95) translateY(10px);
+  transform-origin: bottom;
+  pointer-events: none;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.day-select-dropdown.is-open {
+  opacity: 1;
+  transform: scaleY(1) translateY(0);
+  pointer-events: auto;
+}
+.day-select-item {
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  color: var(--text-medium);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.day-select-item:hover {
+  background-color: var(--bg-light);
+  color: var(--text-dark);
+}
+.day-select-item.active {
+  background-color: var(--accent-primary);
+  color: white;
+  font-weight: 600;
+}
+
 
 .card-stack {
   position: relative;
   width: 100%;
   height: 100%;
+  max-width: 600px;
 }
 
 .card {
@@ -185,8 +322,9 @@ body::after {
 .image-gallery {
   position: relative;
   width: 100%;
-  height: 40%;
-  min-height: 280px;
+  /* MODIFIED: Increased height and min-height for bigger images */
+  height: 50%;
+  min-height: 400px;
   overflow: hidden;
   flex-shrink: 0;
   background: linear-gradient(135deg, var(--bg-light), var(--bg-medium));
@@ -203,7 +341,8 @@ body::after {
 .gallery-image {
   min-width: 100%;
   height: 100%;
-  object-fit: cover;
+  /* MODIFIED: Changed to 'contain' to prevent cropping */
+  object-fit: contain; 
   scroll-snap-align: center;
 }
 .image-indicators {
@@ -318,50 +457,6 @@ body::after {
   margin-top: 16px;
   border: 2px solid var(--border-light);
   box-shadow: var(--shadow-sm);
-}
-
-.bottom-nav {
-    background: var(--bg-card);
-    padding: 12px;
-    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-    border-top: 1px solid var(--border-light);
-    box-shadow: 0 -4px 20px rgba(44, 74, 59, 0.08);
-    z-index: 100;
-}
-.mini-cards{
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.mini-cards::-webkit-scrollbar{ display:none; }
-.mini-card {
-  flex-shrink: 0;
-  width: 45px;
-  height: 50px;
-  background: var(--bg-light);
-  border-radius: 12px;
-  border: 2px solid transparent;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--text-medium);
-}
-.mini-card.active {
-    background: var(--accent-primary);
-    color: white;
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-md);
-    border-color: white;
-}
-.mini-card:not(.active):hover {
-    transform: translateY(-2px);
-    background: var(--bg-medium);
 }
 
 .swipe-hint {

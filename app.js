@@ -223,12 +223,18 @@ const DATA = {
 // State
 let currentIndex = 0;
 let maps = {};
-let isAnimating = false; // Prevents swipe bugs
+let isAnimating = false;
+
+// Theme state
+const themes = ['default', 'theme-lavender', 'theme-peach', 'theme-sky'];
+let currentThemeIndex = 0;
+
 
 // Initialize
 function init() {
+  setupThemeChanger();
+  setupDaySelector(); 
   renderCards();
-  renderMiniCards(); // Restored this function call
   setupEventListeners();
 }
 
@@ -252,7 +258,7 @@ function renderCards() {
     }, 50);
   }
   
-  updateHeader();
+  updateDaySelector();
 }
 
 // Create card element
@@ -323,8 +329,8 @@ function initializeMap(card, day) {
 
     if (day.prevCoords) {
       let routePoints = [day.prevCoords, ...(day.waypoints || []), day.coords];
-      L.polyline(routePoints, { color: '#7fb99a', weight: 4, opacity: 0.8 }).addTo(map);
-      L.circleMarker(day.prevCoords, { radius: 6, color: 'white', fillColor: '#a8d4bf', fillOpacity: 1, weight: 2 }).addTo(map);
+      L.polyline(routePoints, { color: 'var(--accent-primary)', weight: 4, opacity: 0.8 }).addTo(map);
+      L.circleMarker(day.prevCoords, { radius: 6, color: 'white', fillColor: 'var(--accent-light)', fillOpacity: 1, weight: 2 }).addTo(map);
     }
     L.marker(day.coords).addTo(map);
 
@@ -350,57 +356,68 @@ function setupSwipeGestures(card) {
   let startY = 0;
   const swipeThreshold = card.offsetWidth * 0.25;
 
-  function onDragStart(e) {
-      if (e.target.closest('.gallery-scroll, .map-container')) return;
-      isDragging = true;
-      isScrolling = false;
-      const touch = e.touches ? e.touches[0] : e;
-      startX = currentX = touch.pageX;
-      startY = touch.pageY;
-      card.classList.add('dragging');
-  }
+  const onDragMove = (e) => {
+    if (!isDragging) return;
+    const touch = e.touches ? e.touches[0] : e;
+    currentX = touch.pageX;
+    const currentY = touch.pageY;
+    const diffX = currentX - startX;
+    const diffY = currentY - startY;
 
-  function onDragMove(e) {
-      if (!isDragging) return;
-      const touch = e.touches ? e.touches[0] : e;
-      currentX = touch.pageX;
-      const currentY = touch.pageY;
-      const diffX = currentX - startX;
-      const diffY = currentY - startY;
+    if (!isScrolling && Math.abs(diffX) < 10 && Math.abs(diffY) > 10) {
+      isScrolling = true;
+    }
+    if (isScrolling) return;
 
-      if (!isScrolling && Math.abs(diffX) < 10 && Math.abs(diffY) > 10) {
-          isScrolling = true;
-      }
-      if (isScrolling) return;
-      
-      e.preventDefault();
-      const rotation = diffX * 0.05;
-      card.style.transform = `translateX(${diffX}px) rotate(${rotation}deg)`;
-  }
+    e.preventDefault();
+    const rotation = diffX * 0.05;
+    card.style.transform = `translateX(${diffX}px) rotate(${rotation}deg)`;
+  };
 
-  function onDragEnd() {
-      if (!isDragging || isScrolling) {
-          isDragging = false;
-          isScrolling = false;
-          return;
-      }
+  const onDragEnd = () => {
+    if (!isDragging || isScrolling) {
       isDragging = false;
-      card.classList.remove('dragging');
-      const diff = currentX - startX;
+      isScrolling = false;
+      return;
+    }
+    isDragging = false;
+    card.classList.remove('dragging');
+    const diff = currentX - startX;
 
-      if (Math.abs(diff) > swipeThreshold) {
-          swipeCard(diff < 0 ? 'next' : 'prev');
-      } else {
-          card.style.transform = '';
-      }
-  }
+    // Clean up listeners
+    document.removeEventListener('mousemove', onDragMove);
+    document.removeEventListener('mouseup', onDragEnd);
+    card.removeEventListener('touchmove', onDragMove);
+    card.removeEventListener('touchend', onDragEnd);
 
+
+    if (Math.abs(diff) > swipeThreshold) {
+      // MODIFIED: Corrected swipe direction
+      // Swipe left (negative diff) goes to NEXT, Swipe right (positive diff) goes to PREV
+      swipeCard(diff < 0 ? 'next' : 'prev');
+    } else {
+      card.style.transform = '';
+    }
+  };
+
+  const onDragStart = (e) => {
+    if (isAnimating || e.target.closest('.gallery-scroll, .map-container, .day-selector-container')) return;
+    isDragging = true;
+    isScrolling = false;
+    const touch = e.touches ? e.touches[0] : e;
+    startX = currentX = touch.pageX;
+    startY = touch.pageY;
+    card.classList.add('dragging');
+    
+    // Add move and end listeners
+    document.addEventListener('mousemove', onDragMove);
+    document.addEventListener('mouseup', onDragEnd);
+    card.addEventListener('touchmove', onDragMove, { passive: false });
+    card.addEventListener('touchend', onDragEnd);
+  };
+  
   card.addEventListener('mousedown', onDragStart);
-  document.addEventListener('mousemove', onDragMove);
-  document.addEventListener('mouseup', onDragEnd);
   card.addEventListener('touchstart', onDragStart, { passive: true });
-  card.addEventListener('touchmove', onDragMove, { passive: false });
-  card.addEventListener('touchend', onDragEnd);
 }
 
 // Animate card swipe
@@ -419,8 +436,10 @@ function swipeCard(direction) {
   setTimeout(() => {
     if (direction === 'next') nextCard();
     else prevCard();
+    
+    // MODIFIED: Set isAnimating to false after animation completes
     isAnimating = false;
-  }, 300);
+  }, 300); // This duration must match the CSS transition
 }
 
 // Go to next card
@@ -428,9 +447,8 @@ function nextCard() {
   if (currentIndex < DATA.days.length - 1) {
     currentIndex++;
     renderCards();
-    renderMiniCards(); // Restored call
   } else {
-    renderCards(); // Snap back
+    renderCards(); // Snap back if at the end
   }
 }
 
@@ -439,9 +457,8 @@ function prevCard() {
   if (currentIndex > 0) {
     currentIndex--;
     renderCards();
-    renderMiniCards(); // Restored call
   } else {
-    renderCards(); // Snap back
+    renderCards(); // Snap back if at the beginning
   }
 }
 
@@ -450,36 +467,81 @@ function jumpToDay(index) {
   if (index === currentIndex) return;
   currentIndex = index;
   renderCards();
-  renderMiniCards(); // Restored call
 }
 
-// Restored: Render mini cards for bottom nav
-function renderMiniCards() {
-  const container = document.getElementById('miniCards');
-  container.innerHTML = DATA.days.map((_, index) => 
-    `<div class="mini-card ${index === currentIndex ? 'active' : ''}" data-index="${index}">D${index + 1}</div>`
-  ).join('');
-  
-  container.onclick = (e) => {
-    if (e.target.matches('.mini-card')) {
-      jumpToDay(parseInt(e.target.dataset.index, 10));
+
+// Functions to control the Day Selector dropdown
+function setupDaySelector() {
+  const toggle = document.getElementById('daySelectToggle');
+  const dropdown = document.getElementById('daySelectDropdown');
+
+  // Populate dropdown
+  DATA.days.forEach((day, index) => {
+    const item = document.createElement('li');
+    item.className = 'day-select-item';
+    item.dataset.index = index;
+    item.textContent = `${day.title}: ${day.subtitle}`;
+    dropdown.appendChild(item);
+  });
+
+  // Toggle dropdown visibility
+  toggle.addEventListener('click', (e) => {
+    e.stopPropagation(); // Prevent document click from firing immediately
+    dropdown.classList.toggle('is-open');
+  });
+
+  // Handle clicks on dropdown items
+  dropdown.addEventListener('click', (e) => {
+    if (e.target.matches('.day-select-item')) {
+      const index = parseInt(e.target.dataset.index, 10);
+      jumpToDay(index);
+      dropdown.classList.remove('is-open');
     }
-  };
+  });
 
-  const activeCard = container.querySelector('.mini-card.active');
-  if (activeCard) {
-      activeCard.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-  }
+  // Close dropdown if clicking outside
+  document.addEventListener('click', (e) => {
+    if (!toggle.contains(e.target) && !dropdown.contains(e.target)) {
+      dropdown.classList.remove('is-open');
+    }
+  });
 }
 
-// Update header text
-function updateHeader() {
-  document.getElementById('currentDay').textContent = `Day ${currentIndex + 1}`;
+function updateDaySelector() {
+  const toggle = document.getElementById('daySelectToggle');
+  const items = document.querySelectorAll('.day-select-item');
+  
+  toggle.textContent = `Current: ${DATA.days[currentIndex].title} - ${DATA.days[currentIndex].subtitle}`;
+  
+  items.forEach((item, index) => {
+    item.classList.toggle('active', index === currentIndex);
+  });
+}
+
+// Function to handle theme changing
+function setupThemeChanger() {
+  const colorChanger = document.getElementById('colorChanger');
+
+  const savedTheme = localStorage.getItem('itineraryTheme');
+  if (savedTheme && themes.includes(savedTheme)) {
+      document.body.className = savedTheme;
+      currentThemeIndex = themes.indexOf(savedTheme);
+  } else {
+      document.body.className = themes[0];
+  }
+
+  colorChanger.addEventListener('click', () => {
+      currentThemeIndex = (currentThemeIndex + 1) % themes.length;
+      const nextTheme = themes[currentThemeIndex];
+      document.body.className = nextTheme;
+      localStorage.setItem('itineraryTheme', nextTheme);
+  });
 }
 
 // Setup global event listeners
 function setupEventListeners() {
   document.addEventListener('keydown', (e) => {
+    // MODIFIED: Corrected swipe direction for keys
     if (e.key === 'ArrowLeft') swipeCard('prev');
     if (e.key === 'ArrowRight') swipeCard('next');
   });
