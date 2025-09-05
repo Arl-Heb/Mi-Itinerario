@@ -18,34 +18,37 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Header -->
-  <header class="header">
-    <div class="header-content">
-      <div class="brand">NZ Figure 8</div>
-      <div class="day-counter">
-        <span id="currentDay">Day 1</span>
-        <span style="opacity: 0.6">of 9</span>
+  <!-- This is the new main container that will be centered on desktop -->
+  <div class="app-container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-content">
+        <div class="brand">NZ Figure 8</div>
+        <div class="day-counter">
+          <span id="currentDay">Day 1</span>
+          <span style="opacity: 0.6">of 9</span>
+        </div>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <!-- Main App -->
-  <main class="app">
-    <div class="card-stack" id="cardStack">
-      <!-- Cards injected by JS -->
-    </div>
+    <!-- Main Content Area for Cards -->
+    <main class="content-area">
+      <div class="card-stack" id="cardStack">
+        <!-- Cards injected by JS -->
+      </div>
+       <div class="swipe-hint">Swipe for next day →</div>
+    </main>
 
-    <!-- Swipe hint (kept) -->
-    <div id="swipeHint" class="swipe-hint">Swipe for next day →</div>
-  </main>
-
-  <!-- Day navigation chips (kept) -->
-  <div class="mini-cards" id="miniCards"></div>
-
-  <!-- NEW: bottom day pill outside content; safe-area aware -->
-  <div id="dayPill" class="day-pill-bottom">Day 1 of 9</div>
+    <!-- Day navigation is now a proper footer nav -->
+    <nav class="bottom-nav">
+      <div class="mini-cards" id="miniCards">
+        <!-- Mini cards injected by JS -->
+      </div>
+    </nav>
+  </div>
 
   <!-- JavaScript -->
   <script src="app.js"></script>
 </body>
 </html>
+

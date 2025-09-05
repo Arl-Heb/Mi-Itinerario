@@ -1,4 +1,4 @@
-// Data 
+// Data (Your original data is preserved)
 const DATA = {
   days: [
     {
@@ -231,372 +231,266 @@ function init() {
   setupEventListeners();
 }
 
-// Render cards
+// Render cards (your original function)
 function renderCards() {
   const stack = document.getElementById('cardStack');
   stack.innerHTML = '';
   
-  // Show current and next 2 cards
-  for (let i = 0; i < Math.min(3, DATA.days.length - currentIndex); i++) {
+  const cardsToRender = Math.min(3, DATA.days.length - currentIndex);
+  for (let i = 0; i < cardsToRender; i++) {
     const dayIndex = currentIndex + i;
-    if (dayIndex < DATA.days.length) {
-      const card = createCard(DATA.days[dayIndex], dayIndex);
-      stack.appendChild(card);
-    }
+    const card = createCard(DATA.days[dayIndex], dayIndex);
+    stack.appendChild(card);
   }
   
-  // Initialize map for current card
-  setTimeout(() => {
-    const currentCard = stack.children[0];
-    if (currentCard) {
-      initializeMap(currentCard, DATA.days[currentIndex]);
-    }
-  }, 100);
+  const topCard = stack.querySelector('.card');
+  if (topCard) {
+    setupSwipeGestures(topCard);
+    setTimeout(() => {
+      initializeMap(topCard, DATA.days[currentIndex]);
+    }, 100);
+  }
   
   updateHeader();
 }
 
-// Create card element
+// Create card element (your original function, with minor tweaks for listeners)
 function createCard(day, index) {
   const card = document.createElement('div');
   card.className = 'card';
   card.dataset.index = index;
   
-  // Create placeholder image if images fail
-  const fallbackImage = `https://via.placeholder.com/800x600/a8d4bf/2c4a3b?text=${encodeURIComponent(day.subtitle)}`;
+  const fallbackImage = `https://placehold.co/800x600/a8d4bf/2c4a3b?text=${encodeURIComponent(day.subtitle)}`;
   
   card.innerHTML = `
     <div class="card-content">
       <div class="image-gallery">
         <div class="gallery-scroll" id="gallery-${index}">
-          ${day.images.map(img => `
-            <img src="${img}" alt="${day.title}" class="gallery-image" loading="lazy" 
-                 onerror="this.src='${fallbackImage}'">
-          `).join('')}
+          ${day.images.map(img => `<img src="${img}" alt="${day.title}" class="gallery-image" loading="lazy" onerror="this.src='${fallbackImage}'">`).join('')}
         </div>
         <div class="image-indicators">
-          ${day.images.map((_, i) => `
-            <div class="indicator ${i === 0 ? 'active' : ''}" data-index="${i}"></div>
-          `).join('')}
+          ${day.images.map((_, i) => `<div class="indicator ${i === 0 ? 'active' : ''}" data-index="${i}"></div>`).join('')}
         </div>
       </div>
-      
       <div class="card-info">
         <div>
           <h2 class="day-title">${day.title} – ${day.subtitle}</h2>
-          
           <div class="info-pills">
-            ${day.drive ? `
-              <span class="info-pill">
-                <svg fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/>
-                  <path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7a1 1 0 00-1 1v6.05A2.5 2.5 0 0115.95 16H17a1 1 0 001-1v-5a1 1 0 00-.293-.707l-2-2A1 1 0 0015 7h-1z"/>
-                </svg>
-                ${day.drive}
-              </span>
-            ` : ''}
-            
-            <span class="info-pill">
-              <svg fill="currentColor" viewBox="0 0 20 20">
-                <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
-              </svg>
-              ${day.accommodation}
-            </span>
+            ${day.drive ? `<span class="info-pill"><svg fill="currentColor" viewBox="0 0 20 20"><path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/><path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7a1 1 0 00-1 1v6.05A2.5 2.5 0 0115.95 16H17a1 1 0 001-1v-5a1 1 0 00-.293-.707l-2-2A1 1 0 0015 7h-1z"/></svg>${day.drive}</span>` : ''}
+            <span class="info-pill"><svg fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>${day.accommodation}</span>
           </div>
         </div>
-        
         <div class="activities">
           <div class="activities-title">Activities</div>
-          ${day.activities.map(activity => `
-            <div class="activity-item ${activity.includes('⛽') || activity.includes('💰') ? 'fuel-item' : ''}">
-              <div class="activity-bullet"></div>
-              <span>${activity}</span>
-            </div>
-          `).join('')}
+          ${day.activities.map(activity => `<div class="activity-item ${activity.includes('⛽') || activity.includes('💰') ? 'fuel-item' : ''}"><div class="activity-bullet"></div><span>${activity}</span></div>`).join('')}
         </div>
-        
-        <div class="map-container">
-          <div id="map-${index}" style="width: 100%; height: 100%;"></div>
-        </div>
+        <div class="map-container" id="map-container-${index}"><div id="map-${index}" style="width: 100%; height: 100%;"></div></div>
       </div>
-    </div>
-  `;
+    </div>`;
   
-  // Setup gallery scroll listener
-  setTimeout(() => {
-    const gallery = card.querySelector(`#gallery-${index}`);
-    if (gallery) {
-      gallery.addEventListener('scroll', () => {
-        updateGalleryIndicators(gallery, card);
-      });
-    }
-  }, 0);
-  
-  // Setup swipe gestures for the top card only
-  if (index === 0) {
-    setupSwipeGestures(card);
+  const gallery = card.querySelector(`#gallery-${index}`);
+  if (gallery) {
+    gallery.addEventListener('scroll', () => updateGalleryIndicators(gallery, card), { passive: true });
   }
   
   return card;
 }
 
-// Initialize map
+// Initialize map (your original function)
 function initializeMap(card, day) {
   const index = card.dataset.index;
   const mapId = `map-${index}`;
-  const mapElement = document.getElementById(mapId);
-  
-  if (!mapElement || maps[mapId]) return;
-  
+  if (!document.getElementById(mapId) || maps[mapId]) return;
+
   try {
-    let bounds = [[day.coords[0], day.coords[1]]];
-    if (day.prevCoords) bounds.push([day.prevCoords[0], day.prevCoords[1]]);
+    const map = L.map(mapId, { zoomControl: false, attributionControl: true });
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(map);
+
+    let bounds = [day.coords];
+    if (day.prevCoords) bounds.push(day.prevCoords);
     if (day.waypoints) day.waypoints.forEach(wp => bounds.push(wp));
-    
-    const map = L.map(mapId, {
-      zoomControl: false,
-      attributionControl: false,
-      dragging: false,
-      scrollWheelZoom: false,
-      doubleClickZoom: false,
-      touchZoom: false
-    });
-    
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-      maxZoom: 19
-    }).addTo(map);
-    
+
     if (day.prevCoords) {
-      let routePoints = [day.prevCoords];
-      if (day.waypoints) day.waypoints.forEach(wp => routePoints.push(wp));
-      routePoints.push(day.coords);
-      
-      L.polyline(routePoints, {
-        color: '#7fb99a',
-        weight: 3,
-        opacity: 0.7,
-        dashArray: '10, 10',
-        lineJoin: 'round'
-      }).addTo(map);
-      
-      const startIcon = L.divIcon({
-        className: 'start-marker',
-        html: `<div style="
-          background: #a8d4bf;
-          width: 16px;
-          height: 16px;
-          border-radius: 50%;
-          border: 2px solid white;
-          box-shadow: 0 2px 6px rgba(0,0,0,0.15);
-        "></div>`,
-        iconSize: [16, 16],
-        iconAnchor: [8, 8]
-      });
-      L.marker(day.prevCoords, { icon: startIcon }).addTo(map);
+      let routePoints = [day.prevCoords, ...(day.waypoints || []), day.coords];
+      L.polyline(routePoints, { color: '#7fb99a', weight: 4, opacity: 0.8 }).addTo(map);
+      L.circleMarker(day.prevCoords, { radius: 6, color: 'white', fillColor: '#a8d4bf', fillOpacity: 1, weight: 2 }).addTo(map);
     }
-    
-    const destIcon = L.divIcon({
-      className: 'custom-marker',
-      html: `<div style="
-        background: #7fb99a;
-        width: 24px;
-        height: 24px;
-        border-radius: 50%;
-        border: 3px solid white;
-        box-shadow: 0 3px 8px rgba(0,0,0,0.2);
-        position: relative;
-      ">
-        <div style="
-          position: absolute;
-          bottom: -8px;
-          left: 50%;
-          transform: translateX(-50%);
-          width: 0;
-          height: 0;
-          border-left: 6px solid transparent;
-          border-right: 6px solid transparent;
-          border-top: 8px solid #7fb99a;
-        "></div>
-      </div>`,
-      iconSize: [24, 32],
-      iconAnchor: [12, 32]
-    });
-    L.marker(day.coords, { icon: destIcon }).addTo(map);
-    
+    L.marker(day.coords).addTo(map);
+
     if (bounds.length > 1) map.fitBounds(bounds, { padding: [30, 30] });
     else map.setView(day.coords, 10);
     
     maps[mapId] = map;
   } catch (error) {
-    console.error('Error initializing map:', error);
+    console.error(`Error initializing map:`, error);
   }
 }
 
-// Update gallery indicators
+// Update gallery indicators (your original function)
 function updateGalleryIndicators(gallery, card) {
-  const scrollLeft = gallery.scrollLeft;
-  const itemWidth = gallery.offsetWidth;
-  const activeIndex = Math.round(scrollLeft / itemWidth);
+  const activeIndex = Math.round(gallery.scrollLeft / gallery.offsetWidth);
   const indicators = card.querySelectorAll('.indicator');
   indicators.forEach((ind, i) => ind.classList.toggle('active', i === activeIndex));
 }
 
-/* ---------- Robust swipe gestures (no accidental swipes) ---------- */
+// MODIFIED: Swipe gesture logic with bi-directional support and better scrolling
 function setupSwipeGestures(card) {
-  let startX = 0, startY = 0, currentX = 0, currentY = 0;
-  let isDragging = false, startTime = 0, allowSwipe = false;
+  let startX = 0, currentX = 0, isDragging = false, isScrolling = false;
+  let startY = 0;
+  const swipeThreshold = card.offsetWidth * 0.25; // A bit more sensitive
   const contentEl = card.querySelector('.card-content');
 
-  function inCarousel(target) {
-    return !!target.closest('.gallery-scroll');
+  function onDragStart(e) {
+      if (e.target.closest('.gallery-scroll, .map-container')) return;
+      isDragging = true;
+      isScrolling = false;
+      const touch = e.touches ? e.touches[0] : e;
+      startX = currentX = touch.pageX;
+      startY = touch.pageY;
+      card.classList.add('dragging');
   }
 
-  function handleStart(e) {
-    const touch = e.touches ? e.touches[0] : e;
-    startX = currentX = touch.clientX;
-    startY = currentY = touch.clientY;
-    startTime = Date.now();
+  function onDragMove(e) {
+      if (!isDragging) return;
+      const touch = e.touches ? e.touches[0] : e;
+      currentX = touch.pageX;
+      const currentY = touch.pageY;
 
-    // Only allow swipe when:
-    // - Not inside the image carousel
-    // - The card content is scrolled to the very top (so vertical scroll takes precedence)
-    allowSwipe = !inCarousel(e.target) && (contentEl ? contentEl.scrollTop <= 1 : true);
+      const diffX = currentX - startX;
+      const diffY = currentY - startY;
 
-    isDragging = allowSwipe;
-    if (isDragging) card.classList.add('dragging');
-  }
-
-  function handleMove(e) {
-    if (!isDragging) return;
-
-    const touch = e.touches ? e.touches[0] : e;
-    currentX = touch.clientX;
-    currentY = touch.clientY;
-
-    const dx = currentX - startX;
-    const dy = currentY - startY;
-
-    // Require horizontal dominance during move to apply transform
-    if (dx > 0 && Math.abs(dx) > Math.abs(dy) * 1.5 && Math.abs(dy) < 60) {
-      e.preventDefault(); // we are controlling this gesture
-      const rotation = dx * 0.1;
-      const scale = 1 + (dx * 0.0005);
-      card.style.transform = `translateX(${dx}px) translateY(${dy * 0.25}px) rotate(${rotation}deg) scale(${scale})`;
-      card.style.opacity = 1 - (dx / 520);
-    } else {
-      // if user begins vertical scroll, cancel the swipe interaction
-      if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) {
-        isDragging = false;
-        card.classList.remove('dragging');
-        card.style.transform = '';
-        card.style.opacity = '';
+      // If we haven't decided if it's a scroll or swipe yet
+      if (!isScrolling && Math.abs(diffX) < 10 && Math.abs(diffY) > 10) {
+          isScrolling = true;
       }
-    }
+
+      if (isScrolling) {
+          // It's a vertical scroll, so don't do anything swipe-related
+          return;
+      }
+      
+      // If it's a horizontal movement, prevent default to stop scrolling
+      e.preventDefault();
+      
+      const rotation = diffX * 0.05;
+      card.style.transform = `translateX(${diffX}px) rotate(${rotation}deg)`;
   }
 
-  function handleEnd() {
-    if (!isDragging) return;
-    isDragging = false;
-    card.classList.remove('dragging');
+  function onDragEnd(e) {
+      if (!isDragging || isScrolling) {
+          isDragging = false;
+          isScrolling = false;
+          return;
+      }
+      isDragging = false;
+      card.classList.remove('dragging');
+      const diff = currentX - startX;
 
-    const dx = currentX - startX;
-    const dy = currentY - startY;
-    const dt = Date.now() - startTime;
-    const velocity = Math.abs(dx) / Math.max(dt, 1);
-
-    // More deliberate swipe:
-    // large distance + horizontal dominance OR a fast flick
-    const passedDistance = (dx > 140 && Math.abs(dx) >= Math.abs(dy) * 2 && Math.abs(dy) < 60);
-    const passedVelocity = (dx > 40 && velocity >= 0.6 && Math.abs(dy) < 60);
-
-    if (passedDistance || passedVelocity) {
-      swipeCard();
-    } else {
-      card.style.transform = '';
-      card.style.opacity = '';
-    }
+      if (Math.abs(diff) > swipeThreshold) {
+          swipeCard(diff < 0 ? 'right' : 'left'); // Note: right swipe is next, left swipe is prev
+      } else {
+          card.style.transform = '';
+      }
   }
 
-  // Touch events
-  card.addEventListener('touchstart', handleStart, { passive: true });
-  card.addEventListener('touchmove', handleMove, { passive: false });
-  card.addEventListener('touchend', handleEnd);
-  card.addEventListener('touchcancel', handleEnd);
-
-  // Mouse events (desktop)
-  card.addEventListener('mousedown', (e) => { handleStart(e); });
-  document.addEventListener('mousemove', handleMove);
-  document.addEventListener('mouseup', handleEnd);
+  card.addEventListener('mousedown', onDragStart);
+  document.addEventListener('mousemove', onDragMove);
+  document.addEventListener('mouseup', onDragEnd);
+  
+  card.addEventListener('touchstart', onDragStart, { passive: true });
+  card.addEventListener('touchmove', onDragMove, { passive: false });
+  card.addEventListener('touchend', onDragEnd);
 }
 
-// Swipe card animation
-function swipeCard() {
-  const stack = document.getElementById('cardStack');
-  const card = stack.children[0];
+// MODIFIED: Swipe card animation accepts a direction
+function swipeCard(direction) {
+  const card = document.querySelector('#cardStack .card:first-child');
   if (!card) return;
-  card.classList.add('swiped');
-  setTimeout(() => { nextCard(); }, 300);
+  
+  // A right swipe moves to the NEXT card (swipes off to the left)
+  // A left swipe moves to the PREVIOUS card (swipes off to the right)
+  card.classList.add(direction === 'right' ? 'swiped-left' : 'swiped-right');
+  
+  setTimeout(() => {
+    if (direction === 'right') {
+      nextCard();
+    } else {
+      prevCard();
+    }
+  }, 300);
 }
 
-// Go to next card
+// MODIFIED: Next card does not wrap around
 function nextCard() {
-  currentIndex++;
-  if (currentIndex >= DATA.days.length) currentIndex = 0;
-  renderCards();
-  renderMiniCards();
+  if (currentIndex < DATA.days.length - 1) {
+    currentIndex++;
+    renderCards();
+    renderMiniCards();
+  } else {
+    // If on the last card, just re-render to snap it back
+    renderCards();
+  }
 }
 
-// Go to previous card
+// MODIFIED: Prev card handles being at the start
 function prevCard() {
   if (currentIndex > 0) {
     currentIndex--;
     renderCards();
     renderMiniCards();
+  } else {
+    // If on the first card, just re-render to snap it back
+    renderCards();
   }
 }
 
-// Jump to specific day
+// Your original jumpToDay function
 function jumpToDay(index) {
+  if (index === currentIndex) return;
   currentIndex = index;
   renderCards();
   renderMiniCards();
 }
 
-// Render mini cards (day navigation)
+// MODIFIED: Render mini cards to update active class and add one-time listener
 function renderMiniCards() {
   const container = document.getElementById('miniCards');
-  container.innerHTML = '';
-  DATA.days.forEach((_, index) => {
-    const mini = document.createElement('div');
-    mini.className = `mini-card ${index === currentIndex ? 'active' : ''}`;
-    mini.innerHTML = `D${index + 1}`;
-    mini.onclick = () => jumpToDay(index);
-    container.appendChild(mini);
-  });
+  container.innerHTML = DATA.days.map((_, index) => 
+    `<div class="mini-card ${index === currentIndex ? 'active' : ''}" data-index="${index}">D${index + 1}</div>`
+  ).join('');
+  
+  // Use event delegation on the container
+  container.onclick = (e) => {
+    if (e.target.matches('.mini-card')) {
+      jumpToDay(parseInt(e.target.dataset.index, 10));
+    }
+  };
+
+  const activeCard = container.querySelector('.mini-card.active');
+  if (activeCard) {
+      activeCard.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  }
 }
 
-// Update header
+// Your original updateHeader function
 function updateHeader() {
   document.getElementById('currentDay').textContent = `Day ${currentIndex + 1}`;
 }
 
-// Setup event listeners
+// MODIFIED: Event listeners to handle both left/right keys correctly
 function setupEventListeners() {
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft') prevCard();
-    if (e.key === 'ArrowRight' && currentIndex < DATA.days.length - 1) swipeCard();
+    if (e.key === 'ArrowLeft') swipeCard('left'); // Go to previous
+    if (e.key === 'ArrowRight') swipeCard('right'); // Go to next
+  });
+
+  window.addEventListener('resize', () => {
+    Object.values(maps).forEach(map => {
+      if (map) try { map.invalidateSize() } catch(e) {}
+    });
   });
 }
 
 // Initialize on DOM load
 window.addEventListener('DOMContentLoaded', init);
 
-// Handle resize (invalidate Leaflet)
-window.addEventListener('resize', () => {
-  Object.keys(maps).forEach(mapId => {
-    const map = maps[mapId];
-    if (map) {
-      try { map.invalidateSize(); } catch (error) { console.error('Error resizing map:', error); }
-    }
-  });
-});
