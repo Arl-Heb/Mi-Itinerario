@@ -302,25 +302,40 @@ function TinderCard({ day, dayIndex, onRemove, isTop, position }) {
   useEffect(() => {
     if (!isTop || !cardRef.current) return;
 
-    // Initialize Hammer.js for touch gestures
+    // Initialize Hammer.js for touch gestures with improved settings
     const hammer = new Hammer(cardRef.current);
-    hammer.get('pan').set({ direction: Hammer.DIRECTION_ALL });
+    hammer.get('pan').set({ 
+      direction: Hammer.DIRECTION_ALL,
+      threshold: 10,
+      pointers: 1
+    });
     
     hammer.on('panstart', (e) => {
-      // block card pan if starting from the image carousel area
-      if (e.target.closest('.image-carousel')) return;
+      // Block card pan if starting from specific interactive areas
+      if (e.target.closest('.image-carousel') || 
+          e.target.closest('.map-section') || 
+          e.target.closest('.carousel-dots') ||
+          e.target.closest('.card-info-section')) {
+        return;
+      }
+      
       setIsDragging(true);
-      document.body.classList.add('no-select');
+      document.body.classList.add('no-select', 'prevent-scroll');
     });
 
     hammer.on('panmove', (e) => {
       if (!isDragging) return;
-      setDragDelta({ x: e.deltaX, y: e.deltaY });
+      
+      // Only allow horizontal movement for card swiping
+      const deltaX = e.deltaX;
+      const deltaY = Math.min(Math.abs(e.deltaY) * 0.3, 50); // Limit vertical movement
+      
+      setDragDelta({ x: deltaX, y: deltaY * Math.sign(e.deltaY) });
       
       // Show swipe indicators
-      if (e.deltaX > 50) {
+      if (deltaX > 50) {
         setSwipeDirection('right');
-      } else if (e.deltaX < -50) {
+      } else if (deltaX < -50) {
         setSwipeDirection('left');
       } else {
         setSwipeDirection(null);
@@ -330,7 +345,7 @@ function TinderCard({ day, dayIndex, onRemove, isTop, position }) {
     hammer.on('panend', (e) => {
       if (!isDragging) return;
       setIsDragging(false);
-      document.body.classList.remove('no-select');
+      document.body.classList.remove('no-select', 'prevent-scroll');
       
       const threshold = window.innerWidth * 0.25;
       
@@ -353,7 +368,7 @@ function TinderCard({ day, dayIndex, onRemove, isTop, position }) {
     };
   }, [isTop, onRemove, isDragging]);
 
-  // Mouse dragging support (desktop)
+  // Mouse dragging support (desktop) with improved detection
   useEffect(() => {
     if (!isTop || !cardRef.current) return;
     const el = cardRef.current;
@@ -362,20 +377,28 @@ function TinderCard({ day, dayIndex, onRemove, isTop, position }) {
     let mouseDown = false;
 
     const onMouseDown = (e) => {
-      // don't start card drag if interacting with carousel images
-      if (e.target.closest('.image-carousel')) return;
+      // Don't start card drag if interacting with specific areas
+      if (e.target.closest('.image-carousel') || 
+          e.target.closest('.map-section') || 
+          e.target.closest('.carousel-dots') ||
+          e.target.closest('.card-info-section')) {
+        return;
+      }
+      
       mouseDown = true;
       startX = e.clientX;
       startY = e.clientY;
       setIsDragging(true);
       document.body.classList.add('no-select');
+      e.preventDefault();
     };
 
     const onMouseMove = (e) => {
       if (!mouseDown) return;
       const dx = e.clientX - startX;
-      const dy = e.clientY - startY;
-      setDragDelta({ x: dx, y: dy });
+      const dy = Math.min(Math.abs(e.clientY - startY) * 0.3, 50);
+      setDragDelta({ x: dx, y: dy * Math.sign(e.clientY - startY) });
+      
       if (dx > 50) setSwipeDirection('right');
       else if (dx < -50) setSwipeDirection('left');
       else setSwipeDirection(null);
@@ -386,6 +409,7 @@ function TinderCard({ day, dayIndex, onRemove, isTop, position }) {
       mouseDown = false;
       setIsDragging(false);
       document.body.classList.remove('no-select');
+      
       const threshold = window.innerWidth * 0.25;
       if (Math.abs(dragDelta.x) > threshold) {
         setIsRemoving(true);
@@ -410,7 +434,7 @@ function TinderCard({ day, dayIndex, onRemove, isTop, position }) {
 
   const cardStyle = isTop && !isRemoving ? {
     transform: `translateX(${dragDelta.x}px) translateY(${dragDelta.y}px) rotate(${dragDelta.x * 0.05}deg)`,
-    transition: isDragging ? 'none' : 'transform 0.3s ease-out'
+    transition: isDragging ? 'none' : 'transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94)'
   } : {};
 
   return (
@@ -446,8 +470,9 @@ function CardContent({ day }) {
   const mapInstanceRef = useRef(null);
   const touchStartX = useRef(0);
   const touchStartY = useRef(0);
+  const isDraggingCarousel = useRef(false);
 
-  // Handle image carousel touch/swipe
+  // Handle image carousel touch/swipe with improved touch detection
   useEffect(() => {
     const carousel = carouselRef.current;
     if (!carousel) return;
@@ -455,12 +480,15 @@ function CardContent({ day }) {
     let startX = 0;
     let currentX = 0;
     let isDragging = false;
+    let startTime = 0;
 
     const handleTouchStart = (e) => {
       startX = e.touches[0].clientX;
       touchStartX.current = e.touches[0].clientX;
       touchStartY.current = e.touches[0].clientY;
+      startTime = Date.now();
       isDragging = true;
+      isDraggingCarousel.current = true;
       carousel.classList.remove('smooth');
       e.stopPropagation();
     };
@@ -471,8 +499,8 @@ function CardContent({ day }) {
       const deltaX = e.touches[0].clientX - touchStartX.current;
       const deltaY = e.touches[0].clientY - touchStartY.current;
       
-      // Only handle horizontal swipes
-      if (Math.abs(deltaX) > Math.abs(deltaY)) {
+      // Only handle horizontal swipes with sufficient movement
+      if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 10) {
         e.preventDefault();
         e.stopPropagation();
         currentX = e.touches[0].clientX;
@@ -484,10 +512,15 @@ function CardContent({ day }) {
     const handleTouchEnd = (e) => {
       if (!isDragging) return;
       isDragging = false;
+      isDraggingCarousel.current = false;
       carousel.classList.add('smooth');
       
       const diff = currentX - startX;
-      const threshold = carousel.offsetWidth * 0.2;
+      const timeDiff = Date.now() - startTime;
+      const velocity = Math.abs(diff) / timeDiff;
+      
+      // Use velocity and distance for better swipe detection
+      const threshold = velocity > 0.5 ? carousel.offsetWidth * 0.15 : carousel.offsetWidth * 0.25;
       
       if (Math.abs(diff) > threshold) {
         if (diff > 0 && currentImage > 0) {
@@ -500,19 +533,24 @@ function CardContent({ day }) {
       } else {
         carousel.style.transform = `translateX(-${currentImage * 100}%)`;
       }
+      
+      // Small delay to prevent card interaction
+      setTimeout(() => {
+        isDraggingCarousel.current = false;
+      }, 100);
     };
 
     // Mouse events for desktop carousel
     let mouseDown = false;
     let mouseStartX = 0;
     let mouseCurrentX = 0;
+    let mouseStartTime = 0;
 
     const handleMouseDown = (e) => {
-      // Only intended for desktop when clicking the carousel
       mouseDown = true;
       mouseStartX = e.clientX;
-      touchStartX.current = e.clientX;
-      touchStartY.current = e.clientY;
+      mouseStartTime = Date.now();
+      isDraggingCarousel.current = true;
       carousel.classList.remove('smooth');
       e.preventDefault();
       e.stopPropagation();
@@ -529,14 +567,23 @@ function CardContent({ day }) {
     const handleMouseUp = (e) => {
       if (!mouseDown) return;
       mouseDown = false;
+      isDraggingCarousel.current = false;
       carousel.classList.add('smooth');
+      
       const diff = mouseCurrentX - mouseStartX;
-      const threshold = carousel.offsetWidth * 0.2;
+      const timeDiff = Date.now() - mouseStartTime;
+      const velocity = Math.abs(diff) / timeDiff;
+      const threshold = velocity > 0.5 ? carousel.offsetWidth * 0.15 : carousel.offsetWidth * 0.25;
+      
       if (Math.abs(diff) > threshold) {
         if (diff > 0 && currentImage > 0) setCurrentImage(currentImage - 1);
         else if (diff < 0 && currentImage < day.images.length - 1) setCurrentImage(currentImage + 1);
       }
       carousel.style.transform = `translateX(-${currentImage * 100}%)`;
+      
+      setTimeout(() => {
+        isDraggingCarousel.current = false;
+      }, 100);
     };
 
     carousel.addEventListener('touchstart', handleTouchStart, { passive: false });
@@ -563,13 +610,17 @@ function CardContent({ day }) {
     }
   }, [currentImage]);
 
-  // Initialize map when component mounts (always active)
+  // Initialize map when component mounts (always visible)
   useEffect(() => {
     if (!mapRef.current || mapInstanceRef.current) return;
 
     const map = L.map(mapRef.current, {
       zoomControl: true,
-      attributionControl: false
+      attributionControl: false,
+      scrollWheelZoom: true,
+      doubleClickZoom: true,
+      touchZoom: true,
+      dragging: true
     });
 
     L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
@@ -612,7 +663,7 @@ function CardContent({ day }) {
       L.marker(day.coords, { icon }).addTo(map);
       
       if (bounds.length > 1) {
-        map.fitBounds(bounds, { padding: [30, 30] });
+        map.fitBounds(bounds, { padding: [20, 20] });
       } else {
         map.setView(day.coords, 10);
       }
@@ -655,7 +706,10 @@ function CardContent({ day }) {
             <div
               key={index}
               className={`carousel-dot ${index === currentImage ? 'active' : ''}`}
-              onClick={() => setCurrentImage(index)}
+              onClick={(e) => {
+                e.stopPropagation();
+                setCurrentImage(index);
+              }}
             />
           ))}
         </div>
@@ -671,8 +725,7 @@ function CardContent({ day }) {
                 <path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/>
                 <path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7a1 1 0 00-1 1v6.05A2.5 2.5 0 0115.95 16H17a1 1 0 001-1v-5a1 1 0 00-.293-.707l-2-2A1 1 0 0015 7h-1z"/>
               </svg>
-
-            {day.drive}
+              {day.drive}
             </div>
           )}
           <div className="info-badge">
@@ -697,7 +750,7 @@ function CardContent({ day }) {
         </div>
 
         <div className="map-section">
-          <div className="map-container map-active">
+          <div className="map-container">
             <div ref={mapRef} style={{ width: '100%', height: '100%' }}></div>
           </div>
         </div>

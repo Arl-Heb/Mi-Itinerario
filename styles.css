@@ -66,6 +66,91 @@ body {
   transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* Floating leaf background animation */
+.floating-leaves {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.leaf {
+  position: absolute;
+  font-size: 1.5rem;
+  opacity: 0.15;
+  animation: float 20s infinite linear;
+  filter: blur(0.5px);
+}
+
+.leaf-1 {
+  left: 10%;
+  animation-delay: 0s;
+  animation-duration: 25s;
+}
+
+.leaf-2 {
+  left: 20%;
+  animation-delay: -5s;
+  animation-duration: 30s;
+}
+
+.leaf-3 {
+  left: 30%;
+  animation-delay: -10s;
+  animation-duration: 22s;
+}
+
+.leaf-4 {
+  left: 40%;
+  animation-delay: -15s;
+  animation-duration: 28s;
+}
+
+.leaf-5 {
+  left: 60%;
+  animation-delay: -20s;
+  animation-duration: 26s;
+}
+
+.leaf-6 {
+  left: 70%;
+  animation-delay: -25s;
+  animation-duration: 24s;
+}
+
+.leaf-7 {
+  left: 80%;
+  animation-delay: -30s;
+  animation-duration: 32s;
+}
+
+.leaf-8 {
+  left: 90%;
+  animation-delay: -35s;
+  animation-duration: 29s;
+}
+
+@keyframes float {
+  0% {
+    transform: translateY(-100px) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.15;
+  }
+  90% {
+    opacity: 0.15;
+  }
+  100% {
+    transform: translateY(calc(100vh + 100px)) rotate(360deg);
+    opacity: 0;
+  }
+}
+
 /* Background decorations */
 body::before,
 body::after {
@@ -91,24 +176,6 @@ body::after {
   background: radial-gradient(circle, var(--accent-primary), transparent);
   bottom: -150px;
   left: -150px;
-}
-
-/* Floating animated leaf background */
-.leaf-background {
-  position: fixed;
-  top: 0; left: 0;
-  width: 100%; height: 100%;
-  pointer-events: none;
-  z-index: 0;
-  background-image: url('images/leaf-pattern.svg');
-  background-size: 250px;
-  opacity: 0.1;
-  animation: floatLeafs 60s linear infinite;
-}
-
-@keyframes floatLeafs {
-  0% { background-position: 0 0; }
-  100% { background-position: 600px 1200px; }
 }
 
 .app-container {
@@ -198,7 +265,7 @@ body.theme-sky .theme-switcher img {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 100px 20px 20px;
+  padding: 100px 20px 80px;
   position: relative;
   overflow: hidden;
 }
@@ -207,7 +274,7 @@ body.theme-sky .theme-switcher img {
   position: relative;
   width: 100%;
   max-width: 380px;
-  height: calc(100vh - 140px);
+  height: calc(100vh - 180px);
   max-height: 700px;
 }
 
@@ -224,6 +291,7 @@ body.theme-sky .theme-switcher img {
   will-change: transform;
   transform-origin: center bottom;
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease-out;
+  touch-action: pan-x pan-y;
 }
 
 .tinder-card.dragging {
@@ -272,7 +340,7 @@ body.theme-sky .theme-switcher img {
   background: var(--bg-card);
 }
 
-/* Image carousel with touch scrolling */
+/* Image carousel with improved touch handling */
 .image-carousel {
   position: relative;
   width: 100%;
@@ -280,16 +348,18 @@ body.theme-sky .theme-switcher img {
   overflow: hidden;
   background: linear-gradient(135deg, var(--bg-light), var(--bg-medium));
   flex-shrink: 0;
+  touch-action: pan-x;
 }
 
 .carousel-track {
   display: flex;
   height: 100%;
   transition: none;
+  touch-action: pan-x;
 }
 
 .carousel-track.smooth {
-  transition: transform 0.3s ease-out;
+  transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
 .carousel-image {
@@ -298,6 +368,8 @@ body.theme-sky .theme-switcher img {
   object-fit: cover;
   user-select: none;
   -webkit-user-drag: none;
+  pointer-events: none;
+  touch-action: none;
 }
 
 .carousel-dots {
@@ -312,6 +384,7 @@ body.theme-sky .theme-switcher img {
   backdrop-filter: blur(10px);
   border-radius: 20px;
   box-shadow: var(--shadow-sm);
+  z-index: 10;
 }
 
 .carousel-dot {
@@ -322,6 +395,7 @@ body.theme-sky .theme-switcher img {
   opacity: 0.4;
   transition: all 0.3s ease;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 .carousel-dot.active {
@@ -331,26 +405,33 @@ body.theme-sky .theme-switcher img {
   opacity: 1;
 }
 
-/* Card info section */
+/* Card info section with improved scrolling */
 .card-info-section {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
   padding: 1.5rem;
   -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
 }
 
 .card-info-section::-webkit-scrollbar {
-  width: 6px;
+  width: 4px;
 }
 
 .card-info-section::-webkit-scrollbar-track {
   background: var(--bg-light);
+  border-radius: 2px;
 }
 
 .card-info-section::-webkit-scrollbar-thumb {
   background: var(--accent-light);
-  border-radius: 3px;
+  border-radius: 2px;
+}
+
+.card-info-section::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-primary);
 }
 
 .day-header {
@@ -441,7 +522,7 @@ body.theme-sky .theme-switcher img {
   font-style: italic;
 }
 
-/* Interactive map */
+/* Always visible interactive map */
 .map-section {
   width: 100%;
   margin-top: 1rem;
@@ -450,16 +531,17 @@ body.theme-sky .theme-switcher img {
   border: 2px solid var(--border-light);
   box-shadow: var(--shadow-sm);
   position: relative;
-  cursor: default;
-}
-
-.map-active {
-  height: 250px;
+  height: 200px;
+  touch-action: manipulation;
 }
 
 .map-container {
   width: 100%;
   height: 100%;
+}
+
+.map-container .leaflet-container {
+  border-radius: 14px;
 }
 
 /* Swipe indicators */
@@ -475,6 +557,7 @@ body.theme-sky .theme-switcher img {
   transition: opacity 0.3s ease;
   pointer-events: none;
   font-size: 2rem;
+  z-index: 10;
 }
 
 .swipe-indicator.like {
@@ -494,7 +577,7 @@ body.theme-sky .theme-switcher img {
 /* Day counter */
 .day-counter {
   position: fixed;
-  bottom: 30px;
+  bottom: 20px;
   left: 50%;
   transform: translateX(-50%);
   padding: 12px 24px;
@@ -511,7 +594,7 @@ body.theme-sky .theme-switcher img {
 /* Mobile optimizations */
 @media (max-width: 768px) {
   .brand {
-    font-size: 1.5rem;
+    font-size: 1.4rem;
   }
 
   .theme-switcher {
@@ -524,22 +607,57 @@ body.theme-sky .theme-switcher img {
     height: 24px;
   }
 
+  .card-container {
+    padding: 80px 15px 60px;
+  }
+
   .card-stack {
     max-width: calc(100vw - 30px);
-    height: calc(100vh - 120px);
+    height: calc(100vh - 140px);
   }
 
   .image-carousel {
     height: 40%;
   }
 
+  .card-info-section {
+    padding: 1rem;
+  }
+
   .day-header {
-    font-size: 1.75rem;
+    font-size: 1.6rem;
   }
 
   .day-counter {
-    bottom: 20px;
-    font-size: 1.1rem;
+    bottom: 15px;
+    font-size: 1rem;
+    padding: 8px 16px;
+  }
+
+  .map-section {
+    height: 180px;
+  }
+
+  .leaf {
+    font-size: 1.2rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .card-container {
+    padding: 70px 10px 50px;
+  }
+
+  .card-stack {
+    height: calc(100vh - 120px);
+  }
+
+  .image-carousel {
+    height: 35%;
+  }
+
+  .map-section {
+    height: 160px;
   }
 }
 
@@ -549,4 +667,10 @@ body.theme-sky .theme-switcher img {
   -moz-user-select: none;
   -ms-user-select: none;
   user-select: none;
+}
+
+/* Prevent scrolling during card drag */
+.prevent-scroll {
+  overflow: hidden;
+  touch-action: none;
 }
