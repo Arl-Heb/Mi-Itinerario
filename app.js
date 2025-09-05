@@ -235,7 +235,7 @@ function init() {
 function renderCards() {
   const stack = document.getElementById('cardStack');
   stack.innerHTML = '';
-
+  
   // Show current and next 2 cards
   for (let i = 0; i < Math.min(3, DATA.days.length - currentIndex); i++) {
     const dayIndex = currentIndex + i;
@@ -244,7 +244,7 @@ function renderCards() {
       stack.appendChild(card);
     }
   }
-
+  
   // Initialize map for current card
   setTimeout(() => {
     const currentCard = stack.children[0];
@@ -252,7 +252,7 @@ function renderCards() {
       initializeMap(currentCard, DATA.days[currentIndex]);
     }
   }, 100);
-
+  
   updateHeader();
 }
 
@@ -261,9 +261,10 @@ function createCard(day, index) {
   const card = document.createElement('div');
   card.className = 'card';
   card.dataset.index = index;
-
+  
+  // Create placeholder image if images fail
   const fallbackImage = `https://via.placeholder.com/800x600/a8d4bf/2c4a3b?text=${encodeURIComponent(day.subtitle)}`;
-
+  
   card.innerHTML = `
     <div class="card-content">
       <div class="image-gallery">
@@ -279,11 +280,11 @@ function createCard(day, index) {
           `).join('')}
         </div>
       </div>
-
+      
       <div class="card-info">
         <div>
           <h2 class="day-title">${day.title} – ${day.subtitle}</h2>
-
+          
           <div class="info-pills">
             ${day.drive ? `
               <span class="info-pill">
@@ -294,7 +295,7 @@ function createCard(day, index) {
                 ${day.drive}
               </span>
             ` : ''}
-
+            
             <span class="info-pill">
               <svg fill="currentColor" viewBox="0 0 20 20">
                 <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
@@ -303,7 +304,7 @@ function createCard(day, index) {
             </span>
           </div>
         </div>
-
+        
         <div class="activities">
           <div class="activities-title">Activities</div>
           ${day.activities.map(activity => `
@@ -313,14 +314,14 @@ function createCard(day, index) {
             </div>
           `).join('')}
         </div>
-
+        
         <div class="map-container">
           <div id="map-${index}" style="width: 100%; height: 100%;"></div>
         </div>
       </div>
     </div>
   `;
-
+  
   // Setup gallery scroll listener
   setTimeout(() => {
     const gallery = card.querySelector(`#gallery-${index}`);
@@ -330,18 +331,12 @@ function createCard(day, index) {
       });
     }
   }, 0);
-
-  // Attach swipe only to the actual top card (currentIndex)
-  if (index === currentIndex) {
+  
+  // Setup swipe gestures for the top card only
+  if (index === 0) {
     setupSwipeGestures(card);
-
-    // Quick tap on right 40% of card advances (helps one-handed)
-    card.addEventListener('click', (e) => {
-      const r = card.getBoundingClientRect();
-      if ((e.clientX - r.left) > r.width * 0.6) swipeCard();
-    });
   }
-
+  
   return card;
 }
 
@@ -350,14 +345,14 @@ function initializeMap(card, day) {
   const index = card.dataset.index;
   const mapId = `map-${index}`;
   const mapElement = document.getElementById(mapId);
-
+  
   if (!mapElement || maps[mapId]) return;
-
+  
   try {
     let bounds = [[day.coords[0], day.coords[1]]];
     if (day.prevCoords) bounds.push([day.prevCoords[0], day.prevCoords[1]]);
     if (day.waypoints) day.waypoints.forEach(wp => bounds.push(wp));
-
+    
     const map = L.map(mapId, {
       zoomControl: false,
       attributionControl: false,
@@ -366,16 +361,16 @@ function initializeMap(card, day) {
       doubleClickZoom: false,
       touchZoom: false
     });
-
+    
     L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
       maxZoom: 19
     }).addTo(map);
-
+    
     if (day.prevCoords) {
       let routePoints = [day.prevCoords];
       if (day.waypoints) day.waypoints.forEach(wp => routePoints.push(wp));
       routePoints.push(day.coords);
-
+      
       L.polyline(routePoints, {
         color: '#7fb99a',
         weight: 3,
@@ -383,38 +378,54 @@ function initializeMap(card, day) {
         dashArray: '10, 10',
         lineJoin: 'round'
       }).addTo(map);
-
+      
       const startIcon = L.divIcon({
         className: 'start-marker',
         html: `<div style="
           background: #a8d4bf;
-          width: 16px; height: 16px; border-radius: 50%;
-          border: 2px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+          width: 16px;
+          height: 16px;
+          border-radius: 50%;
+          border: 2px solid white;
+          box-shadow: 0 2px 6px rgba(0,0,0,0.15);
         "></div>`,
         iconSize: [16, 16],
         iconAnchor: [8, 8]
       });
       L.marker(day.prevCoords, { icon: startIcon }).addTo(map);
     }
-
+    
     const destIcon = L.divIcon({
       className: 'custom-marker',
       html: `<div style="
-        background: #7fb99a; width: 24px; height: 24px; border-radius: 50%;
-        border: 3px solid white; box-shadow: 0 3px 8px rgba(0,0,0,0.2); position: relative;">
+        background: #7fb99a;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 3px solid white;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+        position: relative;
+      ">
         <div style="
-          position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%);
-          width: 0; height: 0; border-left: 6px solid transparent;
-          border-right: 6px solid transparent; border-top: 8px solid #7fb99a;"></div>
+          position: absolute;
+          bottom: -8px;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 0;
+          height: 0;
+          border-left: 6px solid transparent;
+          border-right: 6px solid transparent;
+          border-top: 8px solid #7fb99a;
+        "></div>
       </div>`,
       iconSize: [24, 32],
       iconAnchor: [12, 32]
     });
     L.marker(day.coords, { icon: destIcon }).addTo(map);
-
+    
     if (bounds.length > 1) map.fitBounds(bounds, { padding: [30, 30] });
     else map.setView(day.coords, 10);
-
+    
     maps[mapId] = map;
   } catch (error) {
     console.error('Error initializing map:', error);
@@ -426,69 +437,96 @@ function updateGalleryIndicators(gallery, card) {
   const scrollLeft = gallery.scrollLeft;
   const itemWidth = gallery.offsetWidth;
   const activeIndex = Math.round(scrollLeft / itemWidth);
-
   const indicators = card.querySelectorAll('.indicator');
-  indicators.forEach((ind, i) => {
-    ind.classList.toggle('active', i === activeIndex);
-  });
+  indicators.forEach((ind, i) => ind.classList.toggle('active', i === activeIndex));
 }
 
-// Swipe gestures (easier + smoother; supports back if swiped left)
+/* ---------- Robust swipe gestures (no accidental swipes) ---------- */
 function setupSwipeGestures(card) {
-  let startX = 0, startY = 0, curX = 0, curY = 0, dragging = false, t0 = 0;
+  let startX = 0, startY = 0, currentX = 0, currentY = 0;
+  let isDragging = false, startTime = 0, allowSwipe = false;
+  const contentEl = card.querySelector('.card-content');
 
-  const onStart = (e) => {
-    if (e.target.closest('.gallery-scroll')) return;
-    const p = e.touches ? e.touches[0] : e;
-    startX = curX = p.clientX;
-    startY = curY = p.clientY;
-    t0 = Date.now();
-    dragging = true;
-    card.classList.add('dragging');
-  };
+  function inCarousel(target) {
+    return !!target.closest('.gallery-scroll');
+  }
 
-  const onMove = (e) => {
-    if (!dragging) return;
-    const p = e.touches ? e.touches[0] : e;
-    curX = p.clientX; curY = p.clientY;
-    const dx = curX - startX, dy = curY - startY;
+  function handleStart(e) {
+    const touch = e.touches ? e.touches[0] : e;
+    startX = currentX = touch.clientX;
+    startY = currentY = touch.clientY;
+    startTime = Date.now();
 
-    if (Math.abs(dx) > Math.abs(dy)) {
-      e.preventDefault();
-      const rot = dx * 0.08;
-      const scale = 1 + (dx * 0.0004);
-      card.style.transform =
-        `translateX(${dx}px) translateY(${dy * 0.2}px) rotate(${rot}deg) scale(${Math.min(1.03, Math.max(0.97, scale))})`;
-      card.style.opacity = 1 - Math.min(0.6, Math.abs(dx) / 520);
+    // Only allow swipe when:
+    // - Not inside the image carousel
+    // - The card content is scrolled to the very top (so vertical scroll takes precedence)
+    allowSwipe = !inCarousel(e.target) && (contentEl ? contentEl.scrollTop <= 1 : true);
+
+    isDragging = allowSwipe;
+    if (isDragging) card.classList.add('dragging');
+  }
+
+  function handleMove(e) {
+    if (!isDragging) return;
+
+    const touch = e.touches ? e.touches[0] : e;
+    currentX = touch.clientX;
+    currentY = touch.clientY;
+
+    const dx = currentX - startX;
+    const dy = currentY - startY;
+
+    // Require horizontal dominance during move to apply transform
+    if (dx > 0 && Math.abs(dx) > Math.abs(dy) * 1.5 && Math.abs(dy) < 60) {
+      e.preventDefault(); // we are controlling this gesture
+      const rotation = dx * 0.1;
+      const scale = 1 + (dx * 0.0005);
+      card.style.transform = `translateX(${dx}px) translateY(${dy * 0.25}px) rotate(${rotation}deg) scale(${scale})`;
+      card.style.opacity = 1 - (dx / 520);
+    } else {
+      // if user begins vertical scroll, cancel the swipe interaction
+      if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) {
+        isDragging = false;
+        card.classList.remove('dragging');
+        card.style.transform = '';
+        card.style.opacity = '';
+      }
     }
-  };
+  }
 
-  const onEnd = () => {
-    if (!dragging) return;
-    dragging = false;
+  function handleEnd() {
+    if (!isDragging) return;
+    isDragging = false;
     card.classList.remove('dragging');
-    const dx = curX - startX;
-    const v = Math.abs(dx) / Math.max(1, (Date.now() - t0));
 
-    const THRESH = 50;
-    const MINV   = 0.20;
+    const dx = currentX - startX;
+    const dy = currentY - startY;
+    const dt = Date.now() - startTime;
+    const velocity = Math.abs(dx) / Math.max(dt, 1);
 
-    if ((dx > THRESH) || (dx > 28 && v > MINV)) {
+    // More deliberate swipe:
+    // large distance + horizontal dominance OR a fast flick
+    const passedDistance = (dx > 140 && Math.abs(dx) >= Math.abs(dy) * 2 && Math.abs(dy) < 60);
+    const passedVelocity = (dx > 40 && velocity >= 0.6 && Math.abs(dy) < 60);
+
+    if (passedDistance || passedVelocity) {
       swipeCard();
-    } else if ((dx < -THRESH) || (dx < -28 && v > MINV)) {
-      prevCard();
     } else {
       card.style.transform = '';
       card.style.opacity = '';
     }
-  };
+  }
 
-  card.addEventListener('touchstart', onStart, { passive: true });
-  card.addEventListener('touchmove',  onMove,  { passive: false });
-  card.addEventListener('touchend',   onEnd);
-  card.addEventListener('mousedown',  onStart);
-  document.addEventListener('mousemove', onMove);
-  document.addEventListener('mouseup',   onEnd);
+  // Touch events
+  card.addEventListener('touchstart', handleStart, { passive: true });
+  card.addEventListener('touchmove', handleMove, { passive: false });
+  card.addEventListener('touchend', handleEnd);
+  card.addEventListener('touchcancel', handleEnd);
+
+  // Mouse events (desktop)
+  card.addEventListener('mousedown', (e) => { handleStart(e); });
+  document.addEventListener('mousemove', handleMove);
+  document.addEventListener('mouseup', handleEnd);
 }
 
 // Swipe card animation
@@ -496,7 +534,6 @@ function swipeCard() {
   const stack = document.getElementById('cardStack');
   const card = stack.children[0];
   if (!card) return;
-
   card.classList.add('swiped');
   setTimeout(() => { nextCard(); }, 300);
 }
@@ -529,7 +566,6 @@ function jumpToDay(index) {
 function renderMiniCards() {
   const container = document.getElementById('miniCards');
   container.innerHTML = '';
-
   DATA.days.forEach((_, index) => {
     const mini = document.createElement('div');
     mini.className = `mini-card ${index === currentIndex ? 'active' : ''}`;
@@ -539,15 +575,9 @@ function renderMiniCards() {
   });
 }
 
-// Update header + bottom pill + hint
+// Update header
 function updateHeader() {
   document.getElementById('currentDay').textContent = `Day ${currentIndex + 1}`;
-
-  const dayPill = document.getElementById('dayPill');
-  if (dayPill) dayPill.textContent = `Day ${currentIndex + 1} of ${DATA.days.length}`;
-
-  const hint = document.getElementById('swipeHint');
-  if (hint) hint.style.display = (currentIndex <= 1) ? 'block' : 'none';
 }
 
 // Setup event listeners
@@ -561,13 +591,12 @@ function setupEventListeners() {
 // Initialize on DOM load
 window.addEventListener('DOMContentLoaded', init);
 
-// Handle resize (maps)
+// Handle resize (invalidate Leaflet)
 window.addEventListener('resize', () => {
   Object.keys(maps).forEach(mapId => {
     const map = maps[mapId];
     if (map) {
-      try { map.invalidateSize(); } 
-      catch (error) { console.error('Error resizing map:', error); }
+      try { map.invalidateSize(); } catch (error) { console.error('Error resizing map:', error); }
     }
   });
 });
