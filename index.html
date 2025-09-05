@@ -32,15 +32,18 @@
   <!-- Main App -->
   <main class="app">
     <div class="card-stack" id="cardStack">
-      <!-- Cards will be inserted here by JavaScript -->
+      <!-- Cards injected by JS -->
     </div>
 
-    <!-- Swipe hint -->
-    <div class="swipe-hint">Swipe for next day →</div>
+    <!-- Swipe hint (kept) -->
+    <div id="swipeHint" class="swipe-hint">Swipe for next day →</div>
   </main>
 
-  <!-- Day Navigation (Bottom) -->
+  <!-- Day navigation chips (kept) -->
   <div class="mini-cards" id="miniCards"></div>
+
+  <!-- NEW: bottom day pill outside content; safe-area aware -->
+  <div id="dayPill" class="day-pill-bottom">Day 1 of 9</div>
 
   <!-- JavaScript -->
   <script src="app.js"></script>
