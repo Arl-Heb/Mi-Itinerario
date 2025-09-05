@@ -1,4 +1,4 @@
-// Data
+// Data 
 const DATA = {
   days: [
     {
@@ -15,13 +15,12 @@ const DATA = {
         "images/Day1-3.avif",
         "images/Day1-4.avif",
         "images/day1smores.jpg",
-        "images/day1walk.webp"
+        "images/Day1walk.webp"   // <-- matches your folder (capital D)
       ],
       activities: [
         "Relax in Yellow Submarine pod",
         "Dinner in Marton",
         "Evening bush walk",
-        
       ]
     },
     {
@@ -182,7 +181,7 @@ const DATA = {
       prevCoords: [-37.6878, 176.1651],
       images: [
         "images/day8airbnb.avif",
-        "images/day8lake.jpg",
+        "images/day8kayaklake.jpg",  // <-- you have this, not day8lake.jpg
         "images/day8water.avif",
         "images/day8water2.avif",
         "images/day8waterworms.jpg"
@@ -334,7 +333,7 @@ function createCard(day, index) {
   }, 0);
   
   // Setup swipe gestures for the top card only
-  if (i === 0) {
+  if (index === 0) {                 // <-- FIXED: was `i === 0`
     setupSwipeGestures(card);
   }
   
