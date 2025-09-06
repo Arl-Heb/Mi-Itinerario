@@ -146,11 +146,24 @@ body {
     }
 }
 
+/* Alternative falling animation for offset leaves */
+@keyframes fall-offset {
+    0% {
+        transform: translateY(-50vh) rotate(0deg);
+        opacity: 0.7;
+    }
+    100% {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0;
+    }
+}
+
 /* Image carousel container */
 .carousel-container {
     position: relative;
     overflow: hidden;
     border-radius: 0.75rem;
+    pointer-events: none; /* Disable pointer events on container */
 }
 
 /* Image carousel */
@@ -160,6 +173,8 @@ body {
     scroll-snap-type: x mandatory;
     scroll-behavior: smooth;
     -webkit-overflow-scrolling: touch;
+    touch-action: pan-x; /* Allow only horizontal scrolling in carousel */
+    pointer-events: auto; /* Re-enable for scrolling */
 }
 
 /* Carousel scrollbar styling */
@@ -184,6 +199,9 @@ body {
     width: 100%;
     height: 280px;
     object-fit: cover;
+    pointer-events: none; /* Disable pointer events on images */
+    user-select: none; /* Prevent selection */
+    -webkit-user-drag: none; /* Prevent dragging */
 }
 
 /* Carousel dot indicators container */
@@ -192,6 +210,7 @@ body {
     justify-content: center;
     margin-top: 0.75rem;
     gap: 0.35rem;
+    pointer-events: auto; /* Enable clicks on dots */
 }
 
 /* Individual carousel dot */

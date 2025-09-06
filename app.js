@@ -233,7 +233,7 @@ let musicPlaying = false;
 let maps = {};
 let isTransitioning = false; // Prevent multiple swipes during transition
 
-// Initialize application
+// Initialise application
 function init() {
     generateLeaves();
     renderDaySelector();
@@ -242,7 +242,7 @@ function init() {
     setupMobileSwipe();
 }
 
-// Generate floating leaves animation
+// Generate floating leaves animation with better distribution
 function generateLeaves() {
     const container = document.getElementById('leaves-container');
     container.innerHTML = '';
@@ -257,15 +257,22 @@ function generateLeaves() {
         
         const size = 20 + Math.random() * 40;
         const left = Math.random() * 100;
-        const duration = 15 + Math.random() * 20;
-        const delay = Math.random() * 15;
+        const duration = 12 + Math.random() * 15;
+        
+        // Create varied initial positions to prevent clustering
+        const initialOffset = Math.random() * 100; // Random percentage through animation
+        const animationName = i % 2 === 0 ? 'fall' : 'fall-offset'; // Alternate between animations
+        
+        // Calculate delay to spread out the leaves
+        const delay = -duration * (initialOffset / 100); // Negative delay starts animation partway through
         
         Object.assign(leaf.style, {
             width: `${size}px`,
             height: `${size}px`,
             left: `${left}vw`,
             animationDuration: `${duration}s`,
-            animationDelay: `${delay}s`
+            animationDelay: `${delay}s`, // Negative delay for immediate spread
+            animationName: animationName
         });
         
         container.appendChild(leaf);
@@ -367,7 +374,7 @@ function renderDay(dayIndex) {
     // Setup carousel functionality
     setupCarousel(dayIndex);
     
-    // Initialize map after a short delay
+    // Initialise map after a short delay
     setTimeout(() => {
         initMap(dayIndex);
     }, 100);
@@ -409,7 +416,7 @@ function setupCarousel(dayIndex) {
     });
 }
 
-// Initialize Leaflet map with route (read-only but zoomable)
+// Initialise Leaflet map with route (read-only but zoomable)
 function initMap(dayIndex) {
     const day = TRIP_DATA.days[dayIndex];
     const mapEl = document.getElementById(`map-${dayIndex}`);
@@ -478,7 +485,7 @@ function initMap(dayIndex) {
         const bounds = L.latLngBounds(points);
         map.fitBounds(bounds, { padding: [30, 30] });
     } else if (day.coords) {
-        // Center on single point if no route
+        // Centre on single point if no route
         map.setView(day.coords, 13);
     }
     
@@ -498,10 +505,10 @@ function setupEventListeners() {
         currentThemeIndex = (currentThemeIndex + 1) % THEMES.length;
         document.body.className = THEMES[currentThemeIndex];
         
-        // Regenerate leaves with new theme colors
+        // Regenerate leaves with new theme colours and better distribution
         generateLeaves();
         
-        // Refresh current map to update route colors
+        // Refresh current map to update route colours
         if (maps[currentDayIndex]) {
             setTimeout(() => {
                 initMap(currentDayIndex);
@@ -563,8 +570,10 @@ function setupMobileSwipe() {
     
     // Touch start handler
     container.addEventListener('touchstart', (e) => {
-        // Don't interfere with carousel or map interactions
+        // Don't interfere with carousel, map, or image interactions
         if (e.target.closest('.image-carousel') || 
+            e.target.closest('.carousel-container') ||
+            e.target.closest('.carousel-image') ||
             e.target.closest('.map-container') || 
             e.target.closest('.carousel-dots')) {
             return;
@@ -588,8 +597,11 @@ function setupMobileSwipe() {
     container.addEventListener('touchmove', (e) => {
         if (!isSwiping || !card || isTransitioning) return;
         if (e.target.closest('.image-carousel') || 
+            e.target.closest('.carousel-container') ||
+            e.target.closest('.carousel-image') ||
             e.target.closest('.map-container') || 
             e.target.closest('.carousel-dots')) {
+            isSwiping = false;
             return;
         }
         
@@ -633,7 +645,7 @@ function setupMobileSwipe() {
                 isTransitioning = false; // Reset flag after transition
             }, 300);
         } else {
-            // Snap back to center
+            // Snap back to centre
             card.style.transform = 'translateX(0) rotate(0)';
             card.style.opacity = '1';
         }
@@ -671,7 +683,7 @@ window.addEventListener('resize', () => {
     setupMobileSwipe();
 });
 
-// Initialize application when DOM is ready
+// Initialise application when DOM is ready
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
 } else {
