@@ -1,148 +1,345 @@
 /*
- * Global theme definitions and animations.
- * Each theme defines colour variables that are consumed throughout the
- * application. Changing the current theme toggles these CSS variables on
- * the <body> element.
+ * North Island Figure-8 Trip - Stylesheet
+ * Theme definitions, animations, and component styles
  */
+
 :root {
-  --bg-start: #fff;          /* fallback values */
-  --bg-end: #f3f4f6;
-  --text-color: #1f2937;
-  --card-bg: rgba(255, 255, 255, 0.85);
-  --accent-color: #3b82f6;
-  --leaf-color: #10b981;
+    --bg-start: #e8f5e9;
+    --bg-end: #c8e6c9;
+    --text-color: #2e7d32;
+    --card-bg: rgba(255, 255, 255, 0.92);
+    --accent-color: #66bb6a;
+    --leaf-color: #4caf50;
 }
 
-/* Theme 1: warm peach */
+/* Theme: Pastel Green (Default) */
+.theme-green {
+    --bg-start: #e8f5e9;
+    --bg-end: #c8e6c9;
+    --text-color: #2e7d32;
+    --card-bg: rgba(255, 255, 255, 0.92);
+    --accent-color: #66bb6a;
+    --leaf-color: #4caf50;
+}
+
+/* Theme: Warm Peach */
 .theme-peach {
-  --bg-start: #ffedd5;
-  --bg-end: #fed7aa;
-  --text-color: #7c2d12;
-  --card-bg: rgba(255, 255, 255, 0.85);
-  --accent-color: #fb923c;
-  --leaf-color: #ea580c;
+    --bg-start: #ffedd5;
+    --bg-end: #fed7aa;
+    --text-color: #7c2d12;
+    --card-bg: rgba(255, 255, 255, 0.92);
+    --accent-color: #fb923c;
+    --leaf-color: #ea580c;
 }
-/* Theme 2: calming lavender */
+
+/* Theme: Calming Lavender */
 .theme-lavender {
-  --bg-start: #ede9fe;
-  --bg-end: #ddd6fe;
-  --text-color: #4c1d95;
-  --card-bg: rgba(255, 255, 255, 0.85);
-  --accent-color: #a78bfa;
-  --leaf-color: #7c3aed;
+    --bg-start: #ede9fe;
+    --bg-end: #ddd6fe;
+    --text-color: #4c1d95;
+    --card-bg: rgba(255, 255, 255, 0.92);
+    --accent-color: #a78bfa;
+    --leaf-color: #7c3aed;
 }
-/* Theme 3: clear sky */
+
+/* Theme: Clear Sky */
 .theme-sky {
-  --bg-start: #dbeafe;
-  --bg-end: #bfdbfe;
-  --text-color: #1e3a8a;
-  --card-bg: rgba(255, 255, 255, 0.85);
-  --accent-color: #60a5fa;
-  --leaf-color: #2563eb;
+    --bg-start: #dbeafe;
+    --bg-end: #bfdbfe;
+    --text-color: #1e3a8a;
+    --card-bg: rgba(255, 255, 255, 0.92);
+    --accent-color: #60a5fa;
+    --leaf-color: #2563eb;
 }
 
-/* Base styling applied to the body */
+/* Base body styling */
 body {
-  margin: 0;
-  font-family: 'Inter', sans-serif;
-  background: linear-gradient(180deg, var(--bg-start) 0%, var(--bg-end) 100%);
-  color: var(--text-color);
-  font-style: italic; /* apply italic styling globally for an elegant feel */
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(180deg, var(--bg-start) 0%, var(--bg-end) 100%);
+    color: var(--text-color);
+    min-height: 100vh;
+    overflow-x: hidden;
 }
 
-/* Title styling using the imported script font */
-/* Decorative page title styled with a graceful script font */
+/* Script title with Sacramento font */
 .script-title {
-  font-family: 'Style Script', cursive;
-  font-weight: 400;
-  font-size: 2.5rem; /* slightly larger for better impact */
-  margin-bottom: 0.5rem;
-  line-height: 1.2;
-  text-align: center;
-  color: var(--text-color);
+    font-family: 'Sacramento', cursive;
+    font-weight: 400;
+    font-size: 3rem;
+    margin-bottom: 0.5rem;
+    line-height: 1.2;
+    text-align: center;
+    color: var(--text-color);
 }
 
-/* Card container styling */
+/* Day card styling */
 .day-card {
-  background: var(--card-bg);
-  border-radius: 1rem;
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
-  overflow: hidden;
-  backdrop-filter: blur(8px);
+    background: var(--card-bg);
+    border-radius: 1rem;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    backdrop-filter: blur(10px);
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    max-width: 600px;
+    width: 100%;
+    margin: 0 auto;
 }
 
-/* Badge styling for drive, accommodation and distance sections */
+/* Badge styling for drive info, accommodation, distance */
 .badge {
-  display: inline-block;
-  padding: 0.25rem 0.5rem;
-  margin-right: 0.5rem;
-  margin-bottom: 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  border-radius: 9999px;
-  background-color: var(--accent-color);
-  color: white;
+    display: inline-block;
+    padding: 0.35rem 0.75rem;
+    margin-right: 0.5rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 9999px;
+    background-color: var(--accent-color);
+    color: white;
 }
 
-/* Floating leaves layer covers entire viewport but does not interfere with pointer events */
+/* Floating leaves container */
 #leaves-container {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
 }
 
-/* Each individual leaf inherits its colour from the current theme */
+/* Individual leaf styling */
 .leaf {
-  position: absolute;
-  /* Leaves are images, so remove text colour. Size is set via inline styles. */
-  opacity: 0.8;
-  pointer-events: none;
-  animation-name: fall;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
+    position: absolute;
+    opacity: 0.7;
+    pointer-events: none;
+    animation: fall linear infinite;
 }
 
-/* Keyframe controlling the falling and spinning of leaves */
+/* Falling leaf animation */
 @keyframes fall {
-  0% {
-    transform: translateY(-10vh) rotate(0deg);
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(110vh) rotate(360deg);
-    opacity: 0;
-  }
+    0% {
+        transform: translateY(-10vh) rotate(0deg);
+        opacity: 0.7;
+    }
+    100% {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0;
+    }
 }
 
-/* Utility classes toggled on the body to disable text selection and scrolling during swipe */
-.no-select {
-  user-select: none;
-}
-.prevent-scroll {
-  overflow: hidden;
+/* Image carousel container */
+.carousel-container {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.75rem;
 }
 
-/* Dot indicators for image carousel */
+/* Image carousel */
+.image-carousel {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Carousel scrollbar styling */
+.image-carousel::-webkit-scrollbar {
+    height: 6px;
+}
+
+.image-carousel::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 3px;
+}
+
+.image-carousel::-webkit-scrollbar-thumb {
+    background: var(--accent-color);
+    border-radius: 3px;
+}
+
+/* Individual carousel image */
+.carousel-image {
+    scroll-snap-align: center;
+    flex-shrink: 0;
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+}
+
+/* Carousel dot indicators container */
+.carousel-dots {
+    display: flex;
+    justify-content: center;
+    margin-top: 0.75rem;
+    gap: 0.35rem;
+}
+
+/* Individual carousel dot */
 .carousel-dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 9999px;
-  background-color: #d1d5db; /* neutral grey */
-  margin: 0 0.125rem;
-}
-.carousel-dot.active {
-  background-color: var(--accent-color);
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background-color: #d1d5db;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+    cursor: pointer;
 }
 
-/* Height for map container on cards */
+/* Active carousel dot */
+.carousel-dot.active {
+    background-color: var(--accent-color);
+    transform: scale(1.2);
+}
+
+/* Map container */
 .map-container {
-  width: 100%;
-  height: 200px;
-  border-radius: 0.5rem;
-  overflow: hidden;
+    width: 100%;
+    height: 250px;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    margin-top: 1rem;
+}
+
+/* Control buttons (theme & music) */
+.control-button {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: var(--card-bg);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: 2px solid var(--accent-color);
+}
+
+.control-button:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+.control-button img {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+}
+
+.control-button i {
+    font-size: 1.2rem;
+    color: var(--accent-color);
+}
+
+/* Day selector container */
+.day-selector {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 1rem;
+    background: var(--card-bg);
+    border-radius: 1rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    margin-top: 1.5rem;
+}
+
+/* Individual day button */
+.day-button {
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    background: white;
+    color: var(--text-color);
+    border: 2px solid var(--accent-color);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+.day-button:hover {
+    background: var(--accent-color);
+    color: white;
+    transform: translateY(-2px);
+}
+
+.day-button.active {
+    background: var(--accent-color);
+    color: white;
+}
+
+/* Mobile swipe indicator */
+.swipe-indicator {
+    text-align: center;
+    margin-top: 1rem;
+    color: var(--text-color);
+    opacity: 0.7;
+    font-size: 0.85rem;
+    font-style: italic;
+}
+
+/* Desktop navigation */
+.desktop-navigation {
+    display: none;
+}
+
+.nav-arrow {
+    font-size: 2rem;
+    color: var(--accent-color);
+    cursor: pointer;
+    transition: transform 0.3s ease;
+    padding: 0.5rem;
+}
+
+.nav-arrow:hover {
+    transform: scale(1.2);
+}
+
+/* Loading spinner */
+.loading-spinner {
+    border: 3px solid rgba(0, 0, 0, 0.1);
+    border-top: 3px solid var(--accent-color);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+    margin: 2rem auto;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Mobile specific styles */
+@media (max-width: 640px) {
+    .script-title {
+        font-size: 2.5rem;
+    }
+    
+    .carousel-image {
+        height: 220px;
+    }
+    
+    .map-container {
+        height: 200px;
+    }
+}
+
+/* Desktop specific styles */
+@media (min-width: 768px) {
+    .desktop-navigation {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 1rem;
+        gap: 2rem;
+    }
+    
+    .swipe-indicator {
+        display: none;
+    }
 }
