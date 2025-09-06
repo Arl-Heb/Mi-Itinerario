@@ -231,6 +231,7 @@ let currentThemeIndex = 0;
 let currentDayIndex = 0;
 let musicPlaying = false;
 let maps = {};
+let isTransitioning = false; // Prevent multiple swipes during transition
 
 // Initialize application
 function init() {
@@ -284,6 +285,8 @@ function renderDaySelector() {
             currentDayIndex = index;
             renderDay(index);
             updateDaySelector();
+            // Scroll to top when day is selected
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         };
         selector.appendChild(button);
     });
@@ -406,21 +409,24 @@ function setupCarousel(dayIndex) {
     });
 }
 
-// Initialize Leaflet map with route
+// Initialize Leaflet map with route (read-only but zoomable)
 function initMap(dayIndex) {
     const day = TRIP_DATA.days[dayIndex];
     const mapEl = document.getElementById(`map-${dayIndex}`);
     
     if (!mapEl) return;
     
-    // Create Leaflet map instance
+    // Create Leaflet map instance with restricted interactions
     const map = L.map(mapEl, {
         zoomControl: true,
         attributionControl: false,
-        dragging: true,
-        tap: true,
-        touchZoom: true,
-        scrollWheelZoom: false
+        dragging: false,  // Disable dragging to prevent interference with swipe
+        tap: false,       // Disable tap events
+        touchZoom: true,  // Keep zoom enabled
+        scrollWheelZoom: true,  // Allow scroll zoom on desktop
+        doubleClickZoom: true,  // Allow double click zoom
+        boxZoom: false,
+        keyboard: false
     });
     
     // Add OpenStreetMap tiles (free, no API key needed)
@@ -527,17 +533,21 @@ function setupEventListeners() {
     
     // Desktop navigation arrows
     document.getElementById('prev-day').addEventListener('click', () => {
-        currentDayIndex = currentDayIndex > 0 ? currentDayIndex - 1 : TRIP_DATA.days.length - 1;
-        renderDay(currentDayIndex);
+        if (!isTransitioning) {
+            currentDayIndex = currentDayIndex > 0 ? currentDayIndex - 1 : TRIP_DATA.days.length - 1;
+            renderDay(currentDayIndex);
+        }
     });
     
     document.getElementById('next-day').addEventListener('click', () => {
-        currentDayIndex = (currentDayIndex + 1) % TRIP_DATA.days.length;
-        renderDay(currentDayIndex);
+        if (!isTransitioning) {
+            currentDayIndex = (currentDayIndex + 1) % TRIP_DATA.days.length;
+            renderDay(currentDayIndex);
+        }
     });
 }
 
-// Setup mobile swipe gestures
+// Setup mobile swipe gestures with fix for skipping days
 function setupMobileSwipe() {
     const container = document.getElementById('card-container');
     
@@ -549,26 +559,37 @@ function setupMobileSwipe() {
     let deltaX = 0;
     let deltaY = 0;
     let card = null;
+    let isSwiping = false;
     
     // Touch start handler
     container.addEventListener('touchstart', (e) => {
         // Don't interfere with carousel or map interactions
-        if (e.target.closest('.image-carousel') || e.target.closest('.map-container')) {
+        if (e.target.closest('.image-carousel') || 
+            e.target.closest('.map-container') || 
+            e.target.closest('.carousel-dots')) {
             return;
         }
+        
+        // Prevent swipe if already transitioning
+        if (isTransitioning) return;
         
         card = e.target.closest('.day-card');
         if (!card) return;
         
+        isSwiping = true;
         startX = e.touches[0].clientX;
         startY = e.touches[0].clientY;
+        deltaX = 0;
+        deltaY = 0;
         card.style.transition = 'none';
     }, { passive: true });
     
     // Touch move handler
     container.addEventListener('touchmove', (e) => {
-        if (!card) return;
-        if (e.target.closest('.image-carousel') || e.target.closest('.map-container')) {
+        if (!isSwiping || !card || isTransitioning) return;
+        if (e.target.closest('.image-carousel') || 
+            e.target.closest('.map-container') || 
+            e.target.closest('.carousel-dots')) {
             return;
         }
         
@@ -576,21 +597,24 @@ function setupMobileSwipe() {
         deltaY = e.touches[0].clientY - startY;
         
         // Only move horizontally if horizontal swipe is dominant
-        if (Math.abs(deltaX) > Math.abs(deltaY)) {
+        if (Math.abs(deltaX) > Math.abs(deltaY) * 1.5) {
             e.preventDefault();
             card.style.transform = `translateX(${deltaX}px) rotate(${deltaX / 20}deg)`;
-            card.style.opacity = 1 - Math.abs(deltaX) / 300;
+            card.style.opacity = Math.max(0.3, 1 - Math.abs(deltaX) / 300);
         }
     }, { passive: false });
     
     // Touch end handler
     container.addEventListener('touchend', (e) => {
-        if (!card) return;
+        if (!isSwiping || !card || isTransitioning) return;
         
+        isSwiping = false;
         card.style.transition = 'all 0.3s ease';
         
-        // If swiped far enough, change day
-        if (Math.abs(deltaX) > 100) {
+        // If swiped far enough (increased threshold), change day
+        if (Math.abs(deltaX) > 120) { // Increased from 100 to 120
+            isTransitioning = true; // Set flag to prevent multiple swipes
+            
             if (deltaX > 0) {
                 // Swipe right - go to previous day
                 currentDayIndex = currentDayIndex > 0 ? currentDayIndex - 1 : TRIP_DATA.days.length - 1;
@@ -603,9 +627,10 @@ function setupMobileSwipe() {
             card.style.transform = `translateX(${deltaX > 0 ? '100%' : '-100%'}) rotate(${deltaX / 10}deg)`;
             card.style.opacity = '0';
             
-            // Render new day after animation
+            // Render new day after animation completes
             setTimeout(() => {
                 renderDay(currentDayIndex);
+                isTransitioning = false; // Reset flag after transition
             }, 300);
         } else {
             // Snap back to center
@@ -618,6 +643,19 @@ function setupMobileSwipe() {
         deltaX = 0;
         deltaY = 0;
     }, { passive: true });
+    
+    // Touch cancel handler (in case touch is interrupted)
+    container.addEventListener('touchcancel', () => {
+        if (card) {
+            card.style.transition = 'all 0.3s ease';
+            card.style.transform = 'translateX(0) rotate(0)';
+            card.style.opacity = '1';
+        }
+        isSwiping = false;
+        card = null;
+        deltaX = 0;
+        deltaY = 0;
+    });
 }
 
 // Handle window resize events

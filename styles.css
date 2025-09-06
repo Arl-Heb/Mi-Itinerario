@@ -62,15 +62,31 @@ body {
     overflow-x: hidden;
 }
 
+/* Title container for mobile layout fix */
+.title-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 1rem;
+    position: relative;
+}
+
 /* Script title with Sacramento font */
 .script-title {
     font-family: 'Sacramento', cursive;
     font-weight: 400;
     font-size: 3rem;
-    margin-bottom: 0.5rem;
+    margin-bottom: 1rem;
     line-height: 1.2;
     text-align: center;
     color: var(--text-color);
+}
+
+/* Control buttons container */
+.control-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
 }
 
 /* Day card styling */
@@ -201,12 +217,24 @@ body {
     border-radius: 0.75rem;
     overflow: hidden;
     margin-top: 1rem;
+    position: relative;
+}
+
+/* Map overlay to prevent interference with swipe */
+.map-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
 }
 
 /* Control buttons (theme & music) */
 .control-button {
-    width: 50px;
-    height: 50px;
+    width: 45px;
+    height: 45px;
     border-radius: 50%;
     background: var(--card-bg);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
@@ -224,13 +252,13 @@ body {
 }
 
 .control-button img {
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
     object-fit: contain;
 }
 
 .control-button i {
-    font-size: 1.2rem;
+    font-size: 1.1rem;
     color: var(--accent-color);
 }
 
@@ -317,7 +345,8 @@ body {
 /* Mobile specific styles */
 @media (max-width: 640px) {
     .script-title {
-        font-size: 2.5rem;
+        font-size: 2.3rem;
+        margin-bottom: 0.75rem;
     }
     
     .carousel-image {
@@ -331,6 +360,19 @@ body {
 
 /* Desktop specific styles */
 @media (min-width: 768px) {
+    /* Move buttons to top right on desktop */
+    .title-container {
+        flex-direction: row;
+        justify-content: center;
+    }
+    
+    .control-buttons {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 100;
+    }
+    
     .desktop-navigation {
         display: flex;
         justify-content: space-between;
