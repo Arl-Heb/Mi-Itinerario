@@ -1,46 +1,38 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <title>North Island Figure 8 Trip</title>
-
-  <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
-
-  <!-- Leaflet Maps -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-  <!-- Hammer.js for touch gestures -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/hammer.js/2.0.8/hammer.min.js"></script>
-
-  <!-- React -->
-  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-
-  <!-- Styles -->
-  <link rel="stylesheet" href="styles.css" />
-</head>
-<body>
-  <!-- Floating leaf background -->
-  <div class="floating-leaves">
-    <div class="leaf leaf-1">🍃</div>
-    <div class="leaf leaf-2">🍂</div>
-    <div class="leaf leaf-3">🍃</div>
-    <div class="leaf leaf-4">🍂</div>
-    <div class="leaf leaf-5">🍃</div>
-    <div class="leaf leaf-6">🍂</div>
-    <div class="leaf leaf-7">🍃</div>
-    <div class="leaf leaf-8">🍂</div>
-  </div>
-
-  <div id="root"></div>
-  <script type="text/babel" src="app.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Ensure proper scaling on mobile devices -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>North Island Figure‑8 Trip</title>
+    <!-- Load Tailwind CSS for rapid utility classes and responsive design -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css"
+      rel="stylesheet"
+    />
+    <!-- Leaflet CSS for maps -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css"
+      integrity="sha512-xwE/AMrhhLjNqCpdwkyzk2XaW78zjO3qmV3Z5edwGZoEHHm3IjaS94z3yspquY8KPhKx30/5PUjy6yjUes+OOg=="
+      crossorigin=""
+    />
+    <!-- Custom stylesheet containing theme variables, animations and component styles -->
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="min-h-screen overflow-x-hidden">
+    <!-- Container for floating leaves. Populated via JavaScript. -->
+    <div id="leaves-container"></div>
+    <!-- Main application container. Content will be injected by app.js -->
+    <div id="app" class="relative z-10 flex flex-col items-center"></div>
+    <!-- External libraries: Hammer.js for gesture recognition and Leaflet for maps -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/hammer.js/2.0.8/hammer.min.js"></script>
+    <script
+      src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"
+      integrity="sha512-gZwIG9x3wUXgL43HVp78bH6OWVhZPNPzkzvyIktjFg5xqkq8EiJkXjbz6b6wnm+t9m2G7tbUZam4wJfefG06+A=="
+      crossorigin=""
+    ></script>
+    <!-- Our application script, which constructs the UI and functionality -->
+    <script src="app.js" defer></script>
+  </body>
 </html>
