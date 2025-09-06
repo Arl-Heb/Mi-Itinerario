@@ -279,22 +279,24 @@
     }
     const count = 20;
     for (let i = 0; i < count; i++) {
-      const leaf = document.createElement('span');
+      // Create an image element for each leaf
+      const leaf = document.createElement('img');
       leaf.className = 'leaf';
-      leaf.textContent = '🍁';
+      leaf.src = 'images/mainleaf.png';
       // Random horizontal starting position (0–100% viewport width)
       const left = Math.random() * 100;
-      // Size between 16px and 48px
-      const size = 16 + Math.random() * 32;
-      // Animation duration between 10s and 25s
-      const duration = 10 + Math.random() * 15;
+      // Size between 24px and 60px for better visibility of the image
+      const size = 24 + Math.random() * 36;
+      // Animation duration between 12s and 28s
+      const duration = 12 + Math.random() * 16;
       // Delay to stagger the leaves
-      const delay = Math.random() * 15;
+      const delay = Math.random() * 20;
       // Slightly varied opacity for depth
-      const opacity = 0.5 + Math.random() * 0.5;
+      const opacity = 0.4 + Math.random() * 0.6;
       Object.assign(leaf.style, {
         left: `${left}vw`,
-        fontSize: `${size}px`,
+        width: `${size}px`,
+        height: `${size}px`,
         animationDuration: `${duration}s`,
         animationDelay: `${delay}s`,
         opacity: opacity.toString(),
@@ -663,6 +665,12 @@
    * and day counter. These elements persist across renders.
    */
   function setupStaticLayout() {
+    // Page title showing the name of the trip
+    const titleEl = document.createElement('h1');
+    titleEl.textContent = 'Figure 8 North Island Trip';
+    titleEl.className = 'script-title';
+    appRoot.appendChild(titleEl);
+
     // Theme switcher button
     themeButton = document.createElement('button');
     themeButton.textContent = 'Change Theme';
