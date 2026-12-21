@@ -13,6 +13,7 @@ No build step. Open `index.html` in a browser, or serve the folder with any stat
 - `index.html`: page layout
 - `app.js`: trip data (`TRIP_DATA`) and everything interactive: day picker, carousel, swipe, map, falling leaves
 - `styles.css`: styles
+- `tailwind.css`: only the Tailwind 2 classes this page uses. If you add new Tailwind classes, rebuild it with `npx tailwindcss@2 -o tailwind.css --minify` and `purge` pointed at `index.html` and `app.js`
 - `images/`: trip photos
 
 To change the trip, edit `TRIP_DATA` at the top of `app.js`.
